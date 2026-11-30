@@ -4,7 +4,7 @@
 //
 // The live mode is never invoked here (it would open a real OS dialog);
 // the integration test proves its wiring instead.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart';
@@ -26,9 +26,7 @@ void main() {
     tester.view.physicalSize = const Size(1200, 2800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      FilePickerApp(simulatorAdapter: simulatorAdapter),
-    );
+    await tester.pumpWidget(FilePickerApp(simulatorAdapter: simulatorAdapter));
     await tester.pumpAndSettle();
   }
 
@@ -63,7 +61,10 @@ void main() {
 
     expect(find.text('picked-file-1.png'), findsOneWidget);
     expect(find.text('1.0 KB · image/png'), findsOneWidget);
-    expect(find.text('pickFiles → 1 file(s): picked-file-1.png'), findsOneWidget);
+    expect(
+      find.text('pickFiles → 1 file(s): picked-file-1.png'),
+      findsOneWidget,
+    );
     // The adapter recorded the options the UI sent.
     expect(simulatorAdapter.lastPickOptions!.type, FileType.any);
   });
@@ -118,20 +119,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // The banner and the flow-log record both carry the verbatim failure.
-    expect(
-      find.textContaining('missing_allowed_extensions'),
-      findsExactly(2),
-    );
+    expect(find.textContaining('missing_allowed_extensions'), findsExactly(2));
 
     // Dismissing the banner clears it; the flow log keeps the record.
     await tester.tap(find.byKey(const Key('error-dismiss')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('error-dismiss')), findsNothing);
     // The flow log keeps the record: exactly one match remains.
-    expect(
-      find.textContaining('missing_allowed_extensions'),
-      findsExactly(1),
-    );
+    expect(find.textContaining('missing_allowed_extensions'), findsExactly(1));
   });
 
   testWidgets('custom type with extension chips sends them to the port', (
@@ -194,8 +189,13 @@ void main() {
     await switchToSimulator(tester);
 
     expect(find.text('Flow log'), findsOneWidget);
-    expect(find.text('No operations yet — pick, save or browse to fill the '
-        'log.'), findsOneWidget);
+    expect(
+      find.text(
+        'No operations yet — pick, save or browse to fill the '
+        'log.',
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const Key('stage-file')));
     await tester.pumpAndSettle();
@@ -219,9 +219,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final home = tester.state<FilePickerHomeState>(
-      find.byType(FilePickerHome),
-    );
+    final home = tester.state<FilePickerHomeState>(find.byType(FilePickerHome));
     expect(home.controller.service.port, same(livePort));
     expect(home.controller.mode, PickerMode.live);
   });
