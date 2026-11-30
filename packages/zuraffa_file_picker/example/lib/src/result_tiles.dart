@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 
 /// Renders one [PickedFile]: an icon for its MIME family, the name, a
@@ -21,7 +21,11 @@ class PickedFileTile extends StatelessWidget {
       ),
       trailing: Tooltip(
         message: file.path,
-        child: Icon(Icons.description_outlined, size: 18, color: theme.hintColor),
+        child: Icon(
+          Icons.description_outlined,
+          size: 18,
+          color: theme.hintColor,
+        ),
       ),
     );
   }

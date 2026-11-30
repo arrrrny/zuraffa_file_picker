@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 
 import 'picker_controller.dart';
@@ -121,8 +121,9 @@ class _PickFilesCardState extends State<PickFilesCard> {
               const SizedBox(height: 8),
               if (result.isCanceled)
                 const CanceledTile(operation: 'pickFiles')
-              else
-                ...[for (final file in result.files) PickedFileTile(file: file)],
+              else ...[
+                for (final file in result.files) PickedFileTile(file: file),
+              ],
             ],
           ],
         ),
