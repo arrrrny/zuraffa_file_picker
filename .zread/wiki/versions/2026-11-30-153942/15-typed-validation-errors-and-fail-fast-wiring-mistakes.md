@@ -93,7 +93,7 @@ The precedence is strict and testable: an **explicitly injected port wins over e
 | 2 | `_platformPortFactory` set by a platform sibling | A federated package registered at startup |
 | 3 (fallback) | `InMemoryFilePickerAdapter()` | No injection, no platform package |
 
-Sources: [file_picker_service.dart](packages/zuraffa_file_picker/lib/src/file_picker_service.dart#L57-L98), [zuraffa_file_picker_android.dart](packages/zuraffa_file_picker_android/lib/zuraffa_file_picker_android.dart#L8-L13), [zuraffa_file_picker_ios.dart](packages/zuraffa_file_picker_ios.dart#L8-L19), [file_picker_test.dart](packages/zuraffa_file_picker/test/file_picker_test.dart#L224-L253)
+Sources: [file_picker_service.dart](packages/zuraffa_file_picker/lib/src/file_picker_service.dart#L57-L98), [zuraffa_file_picker_android.dart](packages/zuraffa_file_picker_android/lib/zuraffa_file_picker_android.dart#L8-L13), [zuraffa_file_picker_ios.dart](packages/zuraffa_file_picker_ios/lib/zuraffa_file_picker_ios.dart#L8-L19), [file_picker_test.dart](packages/zuraffa_file_picker/test/file_picker_test.dart#L224-L253)
 
 ## The Platform Token: Fail-Fast at the Federated Boundary
 

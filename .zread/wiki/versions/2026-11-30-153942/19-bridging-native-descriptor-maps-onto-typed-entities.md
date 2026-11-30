@@ -104,7 +104,7 @@ flowchart TD
     RAW --> M --> MT["PickedFile.mimeType (String?)"]
 ```
 
-Sources: [method_channel_file_picker_adapter.dart](packages/method_channel_file_picker_adapter.dart#L71-L77), [file_picker_platform_interface.dart](packages/zuraffa_file_picker_platform_interface/lib/src/file_picker_platform_interface.dart#L21-L26)
+Sources: [method_channel_file_picker_adapter.dart](packages/zuraffa_file_picker_platform_interface/lib/src/method_channel_file_picker_adapter.dart#L71-L77), [file_picker_platform_interface.dart](packages/zuraffa_file_picker_platform_interface/lib/src/file_picker_platform_interface.dart#L21-L26)
 
 ### Field-by-Field Coercion and Degradation Matrix
 
