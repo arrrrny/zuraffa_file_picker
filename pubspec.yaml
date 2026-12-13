@@ -1,0 +1,21 @@
+name: zuraffa_file_picker_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+# One resolution for the federated family: the members depend on each other
+# through hosted constraints, and inside a workspace pub resolves those to
+# the local packages (the constraint must still match the local version).
+workspace:
+  - packages/zuraffa_file_picker
+  - packages/zuraffa_file_picker/example
+  - packages/zuraffa_file_picker_platform_interface
+  - packages/zuraffa_file_picker_android
+  - packages/zuraffa_file_picker_ios
+  - packages/zuraffa_file_picker_macos
+
+dependency_overrides:
+  # Fleet-wide xml policy: pin the override to the latest xml so graphs that
+  # still transitively pull the abandoned minio (xml 6.x) resolve cleanly.
+  xml: 7.1.0

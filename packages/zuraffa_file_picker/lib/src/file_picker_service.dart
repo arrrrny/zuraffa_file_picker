@@ -1,4 +1,4 @@
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'data/file_picker/in_memory_file_picker_adapter.dart';
 import 'domain/entities/enums/file_type.dart';
@@ -6,7 +6,6 @@ import 'domain/entities/file_pick_options/file_pick_options.dart';
 import 'domain/entities/file_pick_result/file_pick_result.dart';
 import 'domain/entities/file_save_options/file_save_options.dart';
 import 'domain/file_picker_port.dart';
-import 'domain/usecases/pick_files_usecase.dart';
 
 export 'domain/file_picker_port.dart';
 
@@ -21,37 +20,50 @@ class FilePickerService {
   final FilePickerPort port;
 
   FilePickerService({FilePickerPort? port})
-    : port = port ?? InMemoryFilePickerAdapter();
+    : port = port ?? defaultFilePickerPort();
 
-  /// Opens the file picker for [options].
+  /// Opens the file picker for [options] under [context] (a fresh root
+  /// context when omitted).
   ///
   /// A [FileType.custom] without [FilePickOptions.allowedExtensions] is
-  /// a typed error — a typo in your own picker wiring should fail fast,
+  /// a typed [Err] — a typo in your own picker wiring should fail fast,
   /// not open an unfiltered dialog.
-  Future<FilePickResult> pickFiles([
+  Future<Result<FilePickResult, AppFailure>> pickFiles([
     FilePickOptions options = const FilePickOptions(),
+    ZfaContext? context,
   ]) {
     if (options.type == FileType.custom && options.allowedExtensions.isEmpty) {
-      throw ZuraffaPlatformException(
-        code: 'missing_allowed_extensions',
-        message:
-            'FileType.custom requires FilePickOptions.allowedExtensions, '
-            'e.g. FilePickOptions(type: FileType.custom, allowedExtensions: ["pdf"]).',
+      return Future.value(
+        Err(
+          AppFailure.unexpected(
+            message:
+                'FileType.custom requires FilePickOptions.allowedExtensions, '
+                'e.g. FilePickOptions(type: FileType.custom, '
+                'allowedExtensions: ["pdf"]).',
+            code: 'missing_allowed_extensions',
+          ),
+        ),
       );
     }
-    return port.pickFiles(options);
+    return port.pickFiles(options, context ?? ZfaContext.root());
   }
 
   /// Opens a save flow; returns the saved document path or `null` when
   /// the user canceled.
-  Future<String?> saveFile([
+  Future<Result<String?, AppFailure>> saveFile([
     FileSaveOptions options = const FileSaveOptions(),
-  ]) => port.saveFile(options);
+    ZfaContext? context,
+  ]) => port.saveFile(options, context ?? ZfaContext.root());
 
   /// Opens a directory picker; returns the path or `null` when the user
   /// canceled.
-  Future<String?> pickDirectory({String? initialDirectory}) =>
-      port.pickDirectory(initialDirectory: initialDirectory);
+  Future<Result<String?, AppFailure>> pickDirectory({
+    String? initialDirectory,
+    ZfaContext? context,
+  }) => port.pickDirectory(
+    context ?? ZfaContext.root(),
+    initialDirectory: initialDirectory,
+  );
 }
 
 /// Optional factory installed by a federated platform package so apps get
@@ -74,25 +86,5 @@ void setPlatformFilePickerPortFactory(FilePickerPort Function() factory) {
 /// The default [FilePickerPort] when the caller injects none: the platform
 /// package's real adapter if one registered, otherwise the in-memory
 /// default.
-FilePickerPort _defaultFilePickerPort() =>
+FilePickerPort defaultFilePickerPort() =>
     _platformPortFactory?.call() ?? InMemoryFilePickerAdapter();
-
-/// Registers the file picker stack onto [getIt] (FR-007).
-///
-/// ```dart
-/// final getIt = GetIt.instance;
-/// registerFilePickerDependencies(getIt);
-/// final picker = getIt<FilePickerService>();
-/// ```
-void registerFilePickerDependencies(GetIt getIt, {FilePickerPort? port}) {
-  getIt
-    ..registerLazySingleton<FilePickerPort>(
-      () => port ?? _defaultFilePickerPort(),
-    )
-    ..registerLazySingleton<FilePickerService>(
-      () => FilePickerService(port: getIt<FilePickerPort>()),
-    )
-    ..registerLazySingleton<PickFilesUseCase>(
-      () => PickFilesUseCase(getIt<FilePickerPort>()),
-    );
-}

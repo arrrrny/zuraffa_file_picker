@@ -4,7 +4,7 @@ The `zuraffa_file_picker` demonstrator: a Flutter host app that exercises
 every `FilePickerPort` operation through the package's public
 `FilePickerService` API.
 
-- **Live OS mode** (default) — the GetIt-registered stack, i.e. the real
+- **Live OS mode** (default) — the platform-registered stack, i.e. the real
   method-channel platform adapters on Android, iOS, and macOS. Every
   button opens the actual system picker.
 - **Simulator mode** — the same UI over the package's pure-Dart
@@ -45,8 +45,8 @@ flutter test integration_test/wiring_test.dart -d macos
 The widget tests are executable documentation: they drive every port
 operation over the simulator, including cancellation and the typed error
 path. The integration test runs on a real OS and proves the federated
-registration (the platform instance swapped, GetIt resolving the real
-method-channel port) without opening any dialog.
+registration (the platform instance swapped, the constructor-injected
+service resolving the real method-channel port) without opening any dialog.
 
 ## Platform notes
 

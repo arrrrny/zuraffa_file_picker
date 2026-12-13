@@ -16,7 +16,7 @@
 Typed file picking (pick files / save file / pick directory) for the
 Zuraffa ecosystem, behind a pure-Dart `FilePickerPort` with federated
 platform adapters. Built on the
-[Zuraffa](https://pub.dev/packages/zuraffa) framework.
+[Zuraffa v8 kernel](https://pub.dev/packages/zuraffa_core).
 
 ## Platform support
 
@@ -50,18 +50,22 @@ dependencies:
 ```
 
 ```dart
-final getIt = GetIt.instance;
-registerFilePickerDependencies(getIt);
-final picker = getIt<FilePickerService>();
+final picker = FilePickerService();
 
 final picked = await picker.pickFiles(FilePickOptions(type: FileType.image));
+picked.fold(
+  (result) {
+    if (!result.isCanceled) print(result.files.first.path);
+  },
+  (failure) => print('picker failed: ${failure.message}'),
+);
 final saved = await picker.saveFile(const FileSaveOptions(fileName: 'out.png'));
 final directory = await picker.pickDirectory();
 ```
 
-Without a platform adapter the port defaults to `InMemoryFilePickerAdapter`,
-so picker flows test without a platform; dismissal is an empty result / null
-path, never an exception.
+Every operation answers a typed `Result` (`Ok` value or `Err` `AppFailure`);
+dismissal is an empty result / null path, never an exception. `FilePickerModule`
+is the `ZfaModule` that composes the capability with constructor-injected ports.
 
 The app-facing package ships a full-featured demonstrator app —
 [`packages/zuraffa_file_picker/example`](packages/zuraffa_file_picker/example/):
@@ -81,8 +85,8 @@ release.
 Re-adoption into zik_zak is justified when an app feature needs typed file
 picking behind the Zuraffa port/adapter architecture. That is a small move:
 add the package (and the platform adapters you ship) back to the app's
-pubspec at the current fleet version, call
-`registerFilePickerDependencies(getIt)`, and the in-memory default keeps the
+pubspec at the current fleet version, construct a `FilePickerService()` (or a
+`FilePickerModule` with an injected port), and the in-memory default keeps the
 app's own tests platform-free.
 
 Publish from each package directory (`packages/<name>`); the federated

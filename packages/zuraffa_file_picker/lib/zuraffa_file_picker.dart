@@ -7,16 +7,20 @@
 /// federated siblings: add one to your app and the real OS picker is
 /// wired automatically at startup.
 ///
-/// Built on the Zuraffa framework (issue #674, EPIC #214): picked files
-/// are Zuraffa entities (FR-001/FR-002) and picking flows through a
-/// Zuraffa use case (FR-003) resolvable from GetIt (FR-007).
+/// Built on the Zuraffa v8 kernel (issue #674, EPIC #214): picked files
+/// are Zorphy entities (FR-001/FR-002), picking flows through an
+/// application use case (FR-003), and [FilePickerModule] composes the
+/// capability as a [ZfaModule] with constructor-injected ports.
 ///
 /// ```dart
 /// final picker = FilePickerService();
 /// final result = await picker.pickFiles(FilePickOptions(type: FileType.image));
-/// if (!result.isCanceled) {
-///   print(result.files.first.path);
-/// }
+/// result.fold(
+///   (picked) {
+///     if (!picked.isCanceled) print(picked.files.first.path);
+///   },
+///   (failure) => print(failure.message),
+/// );
 /// ```
 library;
 
@@ -31,4 +35,5 @@ export 'src/domain/file_picker_port.dart';
 export 'src/domain/picker_source_router.dart';
 export 'src/domain/usecases/pick_files_usecase.dart';
 export 'src/data/file_picker/in_memory_file_picker_adapter.dart';
+export 'src/file_picker_module.dart';
 export 'src/file_picker_service.dart';

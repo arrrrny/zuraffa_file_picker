@@ -48,18 +48,23 @@ void main() {
     );
   });
 
-  test('the family `zuraffa` constraint sits at the fleet version (FR-11)', () {
-    final version = _versionOf('zuraffa_file_picker');
+  test('the family `zuraffa_core` constraint is the v8 kernel (FR-11)', () {
     final text = _read(_memberPubspec('zuraffa_file_picker'), 'app pubspec');
     final match = RegExp(
-      r'^  zuraffa:\s*\^(\S+)',
+      r'^  zuraffa_core:\s*\^(\S+)',
       multiLine: true,
     ).firstMatch(text);
-    expect(match, isNotNull, reason: 'app pubspec declares no zuraffa pin');
+    expect(match, isNotNull, reason: 'app pubspec declares no zuraffa_core pin');
     expect(
       match!.group(1),
-      version,
-      reason: 'zuraffa constraint must move with the fleet mono version',
+      startsWith('8.0.0-dev.'),
+      reason: 'the migrated family runs on the v8 kernel line',
+    );
+    // v8 forbids the old family package: zuraffa_core replaces it.
+    expect(
+      RegExp(r'^\s+zuraffa:\s', multiLine: true).hasMatch(text),
+      isFalse,
+      reason: 'no pubspec may depend on the v7 `zuraffa` package',
     );
   });
 

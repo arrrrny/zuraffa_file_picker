@@ -11,3 +11,4 @@ library;
 export 'src/file_picker_platform_interface.dart';
 export 'src/method_channel_file_picker_adapter.dart';
 export 'src/method_channel_zuraffa_file_picker.dart';
+export 'src/platform_failures.dart';

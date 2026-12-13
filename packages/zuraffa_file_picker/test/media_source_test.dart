@@ -5,6 +5,7 @@
 // media+['jpg','jpeg','png','heic']) · PickedFile field population ·
 // the cancellation contract, all through the in-memory scripted adapter.
 import 'package:test/test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 
 /// The PDF invoice shape of zik_zak's `uploadInvoice`.
@@ -158,7 +159,7 @@ void main() {
         ..setNextPickResult(
           FilePickResult(
             files: [
-              PickedFile(
+              PickedFile.fromTrusted(
                 path: '/tmp/invoice-1.pdf',
                 name: 'invoice-1.pdf',
                 // A real byte size — large PDFs must never degrade to a
@@ -169,7 +170,9 @@ void main() {
             ],
           ),
         );
-      final result = await adapter.pickFiles(_pdfInvoiceOptions);
+      final result =
+          (await adapter.pickFiles(_pdfInvoiceOptions, ZfaContext.root()))
+              .valueOrNull!;
       expect(result.isCanceled, isFalse);
       final file = result.files.single;
       expect(file.path, '/tmp/invoice-1.pdf');
@@ -189,7 +192,7 @@ void main() {
         ..setNextPickResult(
           FilePickResult(
             files: [
-              PickedFile(
+              PickedFile.fromTrusted(
                 path: '/tmp/invoice-photo.heic',
                 name: 'invoice-photo.heic',
                 size: 2457600,
@@ -198,7 +201,9 @@ void main() {
             ],
           ),
         );
-      final result = await adapter.pickFiles(_photoInvoiceOptions);
+      final result =
+          (await adapter.pickFiles(_photoInvoiceOptions, ZfaContext.root()))
+              .valueOrNull!;
       final file = result.files.single;
       expect(file.name, 'invoice-photo.heic');
       expect(file.size, 2457600);
@@ -217,8 +222,12 @@ void main() {
       () async {
         final adapter = InMemoryFilePickerAdapter();
         // No script = the user dismissed the picker.
-        final pdfResult = await adapter.pickFiles(_pdfInvoiceOptions);
-        final photoResult = await adapter.pickFiles(_photoInvoiceOptions);
+        final pdfResult =
+            (await adapter.pickFiles(_pdfInvoiceOptions, ZfaContext.root()))
+                .valueOrNull!;
+        final photoResult =
+            (await adapter.pickFiles(_photoInvoiceOptions, ZfaContext.root()))
+                .valueOrNull!;
         expect(pdfResult.isCanceled, isTrue);
         expect(pdfResult.files, isEmpty);
         expect(photoResult.isCanceled, isTrue);

@@ -10,19 +10,15 @@ environment:
   sdk: ^3.11.0
   flutter: ">=3.41.0"
 
+resolution: workspace
+
 dependencies:
   flutter:
     sdk: flutter
   plugin_platform_interface: ^2.1.8
+  zuraffa_core: ^8.0.0-dev.33
   zuraffa_file_picker: ^7.6.1
 
-dependency_overrides:
-  # Fleet-wide xml policy: pin the override to the latest xml so graphs
-  # that still transitively pull the abandoned minio (xml 6.x) resolve
-  # cleanly. No sibling path stanzas - they poison the published archive
-  # (pub does NOT strip overrides); local dev resolution rides a
-  # gitignored pubspec_overrides.yaml.
-  xml: 7.1.0
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:

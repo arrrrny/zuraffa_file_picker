@@ -1,0 +1,72 @@
+import 'package:zuraffa_core/zuraffa_core.dart';
+
+import 'domain/entities/picked_file/picked_file.dart';
+import 'file_picker_service.dart';
+
+/// The Zuraffa v8 composition module for the file picker (issue #8).
+///
+/// A [ZfaModule] is a DESCRIPTOR, not a service locator: it registers the
+/// package's entity descriptors, contributes nothing cross-cutting to the
+/// bootstrap, and drives the ordered lifecycle. Capabilities arrive as
+/// constructor-injected ports ([FilePickerPort]) instead of `GetIt`
+/// registrations.
+///
+/// ```dart
+/// final module = FilePickerModule(port: InMemoryFilePickerAdapter());
+/// final result = await module.service.pickFiles();
+/// ```
+class FilePickerModule extends ZfaModule {
+  /// Creates the module over [port] (the in-memory default when omitted).
+  FilePickerModule({FilePickerPort? port})
+    : _port = port ?? defaultFilePickerPort();
+
+  final FilePickerPort _port;
+  FilePickerService? _service;
+  bool _started = false;
+
+  /// The capability port this module owns.
+  FilePickerPort get port => _port;
+
+  /// The service built over [port].
+  FilePickerService get service =>
+      _service ??= FilePickerService(port: _port);
+
+  /// Stable unique module identifier.
+  @override
+  String get id => 'zuraffa_file_picker';
+
+  /// The file picker is a leaf capability: it needs no other module
+  /// started before it.
+  @override
+  Set<String> get dependsOn => const <String>{};
+
+  /// Registers the package's entity descriptors so a [ZfaStore] can
+  /// resolve [PickedFile] generically (principal key, fields, wire codec).
+  @override
+  void registerDescriptors(ZfaTypeRegistry registry) {
+    registry.register(PickedFile.descriptor);
+  }
+
+  /// No cross-cutting contributions: the picker registers no store
+  /// adapter, failure classifier or reaction. Ports are injected through
+  /// the constructor.
+  @override
+  void configure(ZfaBootstrapBuilder builder) {}
+
+  /// Phase 3: the picker holds no resources to acquire; it only records
+  /// that the lifecycle reached it.
+  @override
+  Future<Result<void, AppFailure>> start(ZfaContext context) async {
+    _started = true;
+    return const Ok<void, AppFailure>(null);
+  }
+
+  /// Reverse-order teardown. Idempotent and safe after a partial
+  /// [start]: it releases nothing twice and never throws.
+  @override
+  Future<void> stop() async {
+    if (!_started) return;
+    _started = false;
+    _service = null;
+  }
+}

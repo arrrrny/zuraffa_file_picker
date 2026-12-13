@@ -15,14 +15,14 @@ class FlowEntry {
 
 /// The app's state holder: routes every operation through the active
 /// [FilePickerService], records the outcome in the flow log, and surfaces
-/// errors verbatim instead of swallowing them.
+/// failures verbatim instead of swallowing them.
 class PickerController extends ChangeNotifier {
   PickerController({
     required this.live,
     required this.simulatorAdapter,
   }) : simulator = FilePickerService(port: simulatorAdapter);
 
-  /// The GetIt-registered stack (real method-channel adapters).
+  /// The platform-registered stack (real method-channel adapters).
   final FilePickerService live;
 
   /// The scripted pure-Dart adapter.
@@ -67,50 +67,61 @@ class PickerController extends ChangeNotifier {
   }
 
   Future<void> pickFiles(FilePickOptions options) async {
-    try {
-      final result = await service.pickFiles(options);
-      lastPickResult = result;
-      error = null;
-      _record(
-        result.isCanceled
-            ? 'pickFiles → canceled'
-            : 'pickFiles → ${result.files.length} file(s): '
-                '${result.files.map((f) => f.name).join(", ")}',
-      );
-    } catch (e) {
-      error = e.toString();
-      _record('pickFiles → ${e.toString()}', isError: true);
-    }
+    final result = await service.pickFiles(options);
+    result.fold(
+      (picked) {
+        lastPickResult = picked;
+        error = null;
+        _record(
+          picked.isCanceled
+              ? 'pickFiles → canceled'
+              : 'pickFiles → ${picked.files.length} file(s): '
+                    '${picked.files.map((f) => f.name).join(", ")}',
+        );
+      },
+      (failure) {
+        error = failure.message;
+        _record('pickFiles → ${failure.message}', isError: true);
+      },
+    );
     notifyListeners();
   }
 
   Future<void> saveFile(FileSaveOptions options) async {
-    try {
-      final path = await service.saveFile(options);
-      lastSavePath = path;
-      lastSaveCanceled = path == null;
-      error = null;
-      _record(path == null ? 'saveFile → canceled' : 'saveFile → $path');
-    } catch (e) {
-      error = e.toString();
-      _record('saveFile → ${e.toString()}', isError: true);
-    }
+    final result = await service.saveFile(options);
+    result.fold(
+      (path) {
+        lastSavePath = path;
+        lastSaveCanceled = path == null;
+        error = null;
+        _record(path == null ? 'saveFile → canceled' : 'saveFile → $path');
+      },
+      (failure) {
+        error = failure.message;
+        _record('saveFile → ${failure.message}', isError: true);
+      },
+    );
     notifyListeners();
   }
 
   Future<void> pickDirectory({String? initialDirectory}) async {
-    try {
-      final path = await service.pickDirectory(initialDirectory: initialDirectory);
-      lastDirectory = path;
-      lastDirectoryCanceled = path == null;
-      error = null;
-      _record(
-        path == null ? 'pickDirectory → canceled' : 'pickDirectory → $path',
-      );
-    } catch (e) {
-      error = e.toString();
-      _record('pickDirectory → ${e.toString()}', isError: true);
-    }
+    final result = await service.pickDirectory(
+      initialDirectory: initialDirectory,
+    );
+    result.fold(
+      (path) {
+        lastDirectory = path;
+        lastDirectoryCanceled = path == null;
+        error = null;
+        _record(
+          path == null ? 'pickDirectory → canceled' : 'pickDirectory → $path',
+        );
+      },
+      (failure) {
+        error = failure.message;
+        _record('pickDirectory → ${failure.message}', isError: true);
+      },
+    );
     notifyListeners();
   }
 
