@@ -201,7 +201,6 @@ void main() {
     });
 
     test('defaults to the in-memory adapter', () async {
-      setPlatformFilePickerPortFactory(InMemoryFilePickerAdapter.new);
       final picker = FilePickerService();
       expect(picker.port, isA<InMemoryFilePickerAdapter>());
       final result = await picker.pickFiles();

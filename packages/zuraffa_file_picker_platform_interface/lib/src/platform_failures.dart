@@ -42,7 +42,7 @@ AppFailure mapPlatformError(Object error) {
       return AppFailure.timeout(message: message, code: vendorCode);
     }
     if (normalized.contains('network') ||
-        normalized.contains('io') ||
+        _isIoCode(normalized) ||
         normalized.contains('connection')) {
       return AppFailure.network(
         message: message,
@@ -66,3 +66,10 @@ AppFailure mapPlatformError(Object error) {
   }
   return AppFailure.from(error);
 }
+
+/// Matches `io` as a whole token (`io`, `io_error`, `file_io`, `file_io_error`)
+/// and never a code that merely contains the letters (`exception`,
+/// `authorization`, `serialization_error`, `ios_error`).
+final RegExp _ioCode = RegExp(r'(^|_)io($|_)');
+
+bool _isIoCode(String code) => _ioCode.hasMatch(code);

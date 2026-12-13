@@ -67,6 +67,5 @@ class FilePickerModule extends ZfaModule {
   Future<void> stop() async {
     if (!_started) return;
     _started = false;
-    _service = null;
   }
 }

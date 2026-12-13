@@ -75,8 +75,8 @@ class InMemoryFilePickerAdapter implements FilePickerPort {
   ) async {
     lastPickOptions = options;
     final failure = _takeFailure();
-    if (failure != null) return Err(failure);
     try {
+      if (failure != null) return Err(failure);
       return Ok(_nextPickResult ?? FilePickResult.canceled);
     } finally {
       _nextPickResult = null;
@@ -90,8 +90,8 @@ class InMemoryFilePickerAdapter implements FilePickerPort {
   ) async {
     lastSaveOptions = options;
     final failure = _takeFailure();
-    if (failure != null) return Err(failure);
     try {
+      if (failure != null) return Err(failure);
       return Ok(_nextSavePath);
     } finally {
       _nextSavePath = null;
@@ -105,8 +105,8 @@ class InMemoryFilePickerAdapter implements FilePickerPort {
   }) async {
     lastDirectoryInitial = initialDirectory;
     final failure = _takeFailure();
-    if (failure != null) return Err(failure);
     try {
+      if (failure != null) return Err(failure);
       return Ok(_nextDirectory);
     } finally {
       _nextDirectory = null;
