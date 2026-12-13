@@ -58,8 +58,8 @@ class _PickFilesCardState extends State<PickFilesCard> {
             Text('pickFiles', style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'FilePickerPort.pickFiles(FilePickOptions) → FilePickResult '
-              '(empty result = canceled)',
+              'FilePickerPort.pickFiles(FilePickOptions, ZfaContext) → '
+              'Result<FilePickResult, AppFailure> (empty result = canceled)',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),

@@ -2,7 +2,6 @@
 // analyze + test for every federated member, so the adapter carries its
 // dart-side registration behavior).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa/zuraffa.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 import 'package:zuraffa_file_picker_android/zuraffa_file_picker_android.dart';
 import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart';
@@ -24,12 +23,8 @@ void main() {
   });
 
   test('registerWith() wires the OS adapter as the default port', () {
-    final getIt = GetIt.instance;
-    getIt.reset();
     ZuraffaFilePickerAndroid.registerWith();
 
-    registerFilePickerDependencies(getIt);
-
-    expect(getIt<FilePickerPort>(), isA<MethodChannelFilePickerAdapter>());
+    expect(FilePickerService().port, isA<MethodChannelFilePickerAdapter>());
   });
 }

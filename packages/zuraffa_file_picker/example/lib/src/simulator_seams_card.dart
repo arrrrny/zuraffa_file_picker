@@ -21,7 +21,7 @@ class SimulatorSeamsCard extends StatelessWidget {
       FilePickResult(
         files: [
           for (var i = 1; i <= count; i++)
-            PickedFile(
+            PickedFile.fromTrusted(
               path: '/simulated/picked-file-$i.png',
               name: 'picked-file-$i.png',
               size: 1024 * i,

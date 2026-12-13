@@ -36,8 +36,8 @@ class _PickDirectoryCardState extends State<PickDirectoryCard> {
             Text('pickDirectory', style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'FilePickerPort.pickDirectory({initialDirectory}) → String? '
-              '(null = canceled)',
+              'FilePickerPort.pickDirectory(ZfaContext, {initialDirectory}) '
+              '→ Result<String?, AppFailure> (null = canceled)',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),

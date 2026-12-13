@@ -1,22 +1,25 @@
 import 'package:flutter/foundation.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 
 import 'file_picker_platform_interface.dart';
+import 'platform_failures.dart';
 
 /// Bridges the [ZuraffaFilePickerPlatform] native implementation onto
 /// the package's pure-Dart [FilePickerPort], so apps register the real
-/// platform stack with the same DI seam as the in-memory tests:
+/// platform stack with the same constructor-injected seam as the
+/// in-memory tests:
 ///
 /// ```dart
-/// registerFilePickerDependencies(
-///   getIt,
-///   port: MethodChannelFilePickerAdapter(),
-/// );
+/// final port = MethodChannelFilePickerAdapter();
+/// final service = FilePickerService(port: port);
 /// ```
 ///
 /// A dismissed picker (`null` from the platform) becomes an empty
-/// [FilePickResult] — cancellation stays a plain value end to end. A
-/// missing or malformed descriptor field degrades to a safe default
+/// [FilePickResult] — cancellation stays a plain value end to end, never
+/// an [Err]. A `PlatformException` (or a missing plugin) is mapped at this
+/// boundary onto a typed [AppFailure]; a raw exception never crosses it.
+/// A missing or malformed descriptor field degrades to a safe default
 /// (size `0`, mime `null`) instead of crashing the flow.
 class MethodChannelFilePickerAdapter implements FilePickerPort {
   /// The platform instance backing this adapter (defaults to
@@ -28,48 +31,81 @@ class MethodChannelFilePickerAdapter implements FilePickerPort {
   /// explicitly so its routing is testable without the device.
   final PickerHost host;
 
-  MethodChannelFilePickerAdapter({ZuraffaFilePickerPlatform? platform, PickerHost? host})
-    : platform = platform ?? ZuraffaFilePickerPlatform.instance,
-      host = host ?? _ambientHost();
+  MethodChannelFilePickerAdapter({
+    ZuraffaFilePickerPlatform? platform,
+    PickerHost? host,
+  }) : platform = platform ?? ZuraffaFilePickerPlatform.instance,
+       host = host ?? _ambientHost();
 
   @override
-  Future<FilePickResult> pickFiles(FilePickOptions options) async {
-    final descriptors = await platform.pickFiles({
-      FilePickerWire.type: options.type.name,
-      FilePickerWire.allowedExtensions: List<String>.of(
-        options.allowedExtensions,
-      ),
-      FilePickerWire.multiple: options.multiple,
-      // The resolved source travels on the wire: the native side only
-      // switches on an explicit `document` / `photoLibrary` value.
-      FilePickerWire.source: PickerSourceRouter.resolve(
-        type: options.type,
-        requested: options.source,
-        host: host,
-      ).name,
-      if (options.initialDirectory != null)
-        FilePickerWire.initialDirectory: options.initialDirectory,
-    });
-    if (descriptors == null) return FilePickResult.canceled;
-    return FilePickResult(
-      files: [for (final descriptor in descriptors) _toPickedFile(descriptor)],
-    );
+  Future<Result<FilePickResult, AppFailure>> pickFiles(
+    FilePickOptions options,
+    ZfaContext context,
+  ) async {
+    try {
+      final descriptors = await platform.pickFiles({
+        FilePickerWire.type: options.type.name,
+        FilePickerWire.allowedExtensions: List<String>.of(
+          options.allowedExtensions,
+        ),
+        FilePickerWire.multiple: options.multiple,
+        // The resolved source travels on the wire: the native side only
+        // switches on an explicit `document` / `photoLibrary` value.
+        FilePickerWire.source: PickerSourceRouter.resolve(
+          type: options.type,
+          requested: options.source,
+          host: host,
+        ).name,
+        if (options.initialDirectory != null)
+          FilePickerWire.initialDirectory: options.initialDirectory,
+      });
+      if (descriptors == null) return const Ok(FilePickResult.canceled);
+      return Ok(
+        FilePickResult(
+          files: [
+            for (final descriptor in descriptors) _toPickedFile(descriptor),
+          ],
+        ),
+      );
+    } catch (error) {
+      return Err(mapPlatformError(error));
+    }
   }
 
   @override
-  Future<String?> saveFile(FileSaveOptions options) => platform.saveFile({
-    if (options.fileName != null) FilePickerWire.fileName: options.fileName,
-    if (options.initialDirectory != null)
-      FilePickerWire.initialDirectory: options.initialDirectory,
-    if (options.bytes != null) FilePickerWire.bytes: options.bytes,
-  });
+  Future<Result<String?, AppFailure>> saveFile(
+    FileSaveOptions options,
+    ZfaContext context,
+  ) async {
+    try {
+      return Ok(
+        await platform.saveFile({
+          if (options.fileName != null)
+            FilePickerWire.fileName: options.fileName,
+          if (options.initialDirectory != null)
+            FilePickerWire.initialDirectory: options.initialDirectory,
+          if (options.bytes != null) FilePickerWire.bytes: options.bytes,
+        }),
+      );
+    } catch (error) {
+      return Err(mapPlatformError(error));
+    }
+  }
 
   @override
-  Future<String?> pickDirectory({String? initialDirectory}) =>
-      platform.pickDirectory(initialDirectory);
+  Future<Result<String?, AppFailure>> pickDirectory(
+    ZfaContext context, {
+    String? initialDirectory,
+  }) async {
+    try {
+      return Ok(await platform.pickDirectory(initialDirectory));
+    } catch (error) {
+      return Err(mapPlatformError(error));
+    }
+  }
 
   static PickedFile _toPickedFile(Map<Object?, Object?> descriptor) =>
-      PickedFile(
+      PickedFile.fromTrusted(
         path: '${descriptor[FilePickerWire.path] ?? ''}',
         name: '${descriptor[FilePickerWire.name] ?? ''}',
         size: _toInt(descriptor[FilePickerWire.size]),

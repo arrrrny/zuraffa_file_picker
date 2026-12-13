@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_it/get_it.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:zuraffa/zuraffa.dart' show GetIt;
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart';
 
@@ -13,25 +12,22 @@ import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platf
 /// no automated run can dismiss — so this suite stays non-blocking and
 /// proves the part that can fail silently: that the federated platform
 /// package registered, the platform instance was swapped, and the
-/// GetIt-registered stack resolves the real method-channel port rather
+/// constructor-injected stack resolves the real method-channel port rather
 /// than the in-memory fallback.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   group('zuraffa_file_picker — real native plugin wiring', () {
-    testWidgets('the federated adapter is registered and backed the stack', (
+    testWidgets('the federated adapter is registered and backs the stack', (
       tester,
     ) async {
-      final getIt = GetIt.asNewInstance();
-      registerFilePickerDependencies(getIt);
-
-      final port = getIt<FilePickerPort>();
+      final service = FilePickerService();
+      final port = service.port;
       expect(port, isA<MethodChannelFilePickerAdapter>());
       expect(
         ZuraffaFilePickerPlatform.instance,
         isA<MethodChannelZuraffaFilePicker>(),
       );
-      expect(getIt<FilePickerService>().port, same(port));
 
       // The pure-Dart fallback did NOT answer: the default platform
       // instance was replaced at plugin registration time.
@@ -39,6 +35,19 @@ void main() {
         ZuraffaFilePickerPlatform.instance,
         isNot(isA<DefaultZuraffaFilePickerPlatform>()),
       );
+
+      // The v8 module composes the same port and registers the entity
+      // descriptor with the kernel's type registry.
+      final module = FilePickerModule(port: port);
+      expect(module.port, same(port));
+      final registry = ZfaTypeRegistry();
+      module.registerDescriptors(registry);
+      expect(registry.contains('PickedFile'), isTrue);
+
+      final started = await module.start(ZfaContext.root());
+      expect(started.isOk, isTrue);
+      await module.stop();
+      await module.stop();
     });
   });
 }

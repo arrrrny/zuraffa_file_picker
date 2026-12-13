@@ -1,3 +1,5 @@
+import 'package:zuraffa_core/zuraffa_core.dart';
+
 import '../../domain/entities/file_pick_options/file_pick_options.dart';
 import '../../domain/entities/file_pick_result/file_pick_result.dart';
 import '../../domain/entities/file_save_options/file_save_options.dart';
@@ -13,12 +15,16 @@ import '../../domain/file_picker_port.dart';
 ///   ..setNextPickResult(FilePickResult(files: [
 ///     PickedFile(path: '/tmp/a.png', name: 'a.png', size: 128),
 ///   ]));
-/// final result = await adapter.pickFiles(const FilePickOptions());
+/// final result = await adapter.pickFiles(
+///   const FilePickOptions(),
+///   ZfaContext.root(),
+/// );
 /// ```
 class InMemoryFilePickerAdapter implements FilePickerPort {
   FilePickResult? _nextPickResult;
   String? _nextSavePath;
   String? _nextDirectory;
+  AppFailure? _nextFailure;
 
   /// The options the last [pickFiles] call received.
   FilePickOptions? lastPickOptions;
@@ -41,41 +47,67 @@ class InMemoryFilePickerAdapter implements FilePickerPort {
   /// further calls return `null` — canceled — until scripted again).
   void setNextDirectory(String? path) => _nextDirectory = path;
 
+  /// Scripts an [Err] for the next call of any operation (one-shot), so a
+  /// failure path can be exercised without a platform.
+  void setNextFailure(AppFailure failure) => _nextFailure = failure;
+
   /// Clears every script and recorded call.
   void reset() {
     _nextPickResult = null;
     _nextSavePath = null;
     _nextDirectory = null;
+    _nextFailure = null;
     lastPickOptions = null;
     lastSaveOptions = null;
     lastDirectoryInitial = null;
   }
 
+  AppFailure? _takeFailure() {
+    final failure = _nextFailure;
+    _nextFailure = null;
+    return failure;
+  }
+
   @override
-  Future<FilePickResult> pickFiles(FilePickOptions options) async {
+  Future<Result<FilePickResult, AppFailure>> pickFiles(
+    FilePickOptions options,
+    ZfaContext context,
+  ) async {
     lastPickOptions = options;
+    final failure = _takeFailure();
     try {
-      return _nextPickResult ?? FilePickResult.canceled;
+      if (failure != null) return Err(failure);
+      return Ok(_nextPickResult ?? FilePickResult.canceled);
     } finally {
       _nextPickResult = null;
     }
   }
 
   @override
-  Future<String?> saveFile(FileSaveOptions options) async {
+  Future<Result<String?, AppFailure>> saveFile(
+    FileSaveOptions options,
+    ZfaContext context,
+  ) async {
     lastSaveOptions = options;
+    final failure = _takeFailure();
     try {
-      return _nextSavePath;
+      if (failure != null) return Err(failure);
+      return Ok(_nextSavePath);
     } finally {
       _nextSavePath = null;
     }
   }
 
   @override
-  Future<String?> pickDirectory({String? initialDirectory}) async {
+  Future<Result<String?, AppFailure>> pickDirectory(
+    ZfaContext context, {
+    String? initialDirectory,
+  }) async {
     lastDirectoryInitial = initialDirectory;
+    final failure = _takeFailure();
     try {
-      return _nextDirectory;
+      if (failure != null) return Err(failure);
+      return Ok(_nextDirectory);
     } finally {
       _nextDirectory = null;
     }

@@ -1,7 +1,7 @@
 # zuraffa_file_picker
 
-Typed file picking for the [Zuraffa](https://pub.dev/packages/zuraffa)
-ecosystem: a pure-Dart `FilePickerPort` (pick files / save file / pick
+Typed file picking for the [Zuraffa](https://pub.dev/packages/zuraffa_core)
+v8 ecosystem: a pure-Dart `FilePickerPort` (pick files / save file / pick
 directory) with an in-memory default adapter, so picker flows test
 without a platform. Platform adapters
 (`zuraffa_file_picker_android/ios/macos`) implement the port as
@@ -17,27 +17,39 @@ final picker = FilePickerService();
 final result = await picker.pickFiles(
   FilePickOptions(type: FileType.image, multiple: true),
 );
-if (!result.isCanceled) {
-  for (final file in result.files) {
-    print('${file.name} (${file.size} bytes) at ${file.path}');
-  }
-}
+result.fold(
+  (picked) {
+    if (!picked.isCanceled) {
+      for (final file in picked.files) {
+        print('${file.name} (${file.size} bytes) at ${file.path}');
+      }
+    }
+  },
+  (failure) => print('picker failed: ${failure.message}'),
+);
 
 // Save a file (null = user canceled).
-final path = await picker.saveFile(
+final saved = await picker.saveFile(
   FileSaveOptions(fileName: 'report.pdf', bytes: pdfBytes),
 );
 
 // Pick a directory (null = user canceled).
-final dir = await picker.pickDirectory();
+final directory = await picker.pickDirectory();
 ```
 
-## DI
+Every operation answers the kernel's typed `Result`: an `Ok` with the
+picked value, or an `Err` carrying an `AppFailure` the platform boundary
+mapped from the native error. Cancellation is never a failure.
+
+## Composition
+
+`FilePickerModule` is the Zuraffa v8 `ZfaModule` for this capability:
+constructor-injected ports, entity-descriptor registration, and an
+ordered lifecycle. No service locator.
 
 ```dart
-final getIt = GetIt.instance;
-registerFilePickerDependencies(getIt);
-final picker = getIt<FilePickerService>();
+final module = FilePickerModule(port: InMemoryFilePickerAdapter());
+final service = module.service; // the same port, app-facing
 ```
 
 ## Testing

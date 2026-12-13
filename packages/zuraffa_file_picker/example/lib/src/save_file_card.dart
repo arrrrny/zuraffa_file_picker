@@ -56,8 +56,9 @@ class _SaveFileCardState extends State<SaveFileCard> {
             Text('saveFile', style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'FilePickerPort.saveFile(FileSaveOptions) → String? '
-              '(null = canceled; the path is a readable snapshot)',
+              'FilePickerPort.saveFile(FileSaveOptions, ZfaContext) → '
+              'Result<String?, AppFailure> (null = canceled; the path is a '
+              'readable snapshot)',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),

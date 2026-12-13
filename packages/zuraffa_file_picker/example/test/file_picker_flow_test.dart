@@ -119,14 +119,24 @@ void main() {
     await tester.pumpAndSettle();
 
     // The banner and the flow-log record both carry the verbatim failure.
-    expect(find.textContaining('missing_allowed_extensions'), findsExactly(2));
+    expect(
+      find.textContaining(
+        'FileType.custom requires FilePickOptions.allowedExtensions',
+      ),
+      findsExactly(2),
+    );
 
     // Dismissing the banner clears it; the flow log keeps the record.
     await tester.tap(find.byKey(const Key('error-dismiss')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('error-dismiss')), findsNothing);
     // The flow log keeps the record: exactly one match remains.
-    expect(find.textContaining('missing_allowed_extensions'), findsExactly(1));
+    expect(
+      find.textContaining(
+        'FileType.custom requires FilePickOptions.allowedExtensions',
+      ),
+      findsExactly(1),
+    );
   });
 
   testWidgets('custom type with extension chips sends them to the port', (

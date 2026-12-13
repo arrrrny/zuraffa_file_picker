@@ -9,7 +9,7 @@
 // shape).
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 import 'package:zuraffa_file_picker_ios/zuraffa_file_picker_ios.dart';
 import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart';
@@ -28,6 +28,7 @@ const _photoInvoiceOptions = FilePickOptions(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final context = ZfaContext.root();
 
   tearDown(() {
     ZuraffaFilePickerPlatform.instance = DefaultZuraffaFilePickerPlatform();
@@ -45,27 +46,22 @@ void main() {
   });
 
   test('registerWith() wires the OS adapter as the default port', () {
-    final getIt = GetIt.instance;
-    getIt.reset();
     ZuraffaFilePickerIOS.registerWith();
 
-    registerFilePickerDependencies(getIt);
-
-    expect(getIt<FilePickerPort>(), isA<MethodChannelFilePickerAdapter>());
+    expect(FilePickerService().port, isA<MethodChannelFilePickerAdapter>());
   });
 
   group('media-source routing (spec 002, iOS host)', () {
-    late GetIt getIt;
+    late FilePickerPort port;
 
     setUp(() {
-      getIt = GetIt.asNewInstance();
       ZuraffaFilePickerIOS.registerWith();
-      registerFilePickerDependencies(getIt);
+      port = FilePickerService().port;
     });
 
     test('the registered port is pinned to the ios host', () {
       expect(
-        (getIt<FilePickerPort>() as MethodChannelFilePickerAdapter).host,
+        (port as MethodChannelFilePickerAdapter).host,
         PickerHost.ios,
         reason: 'the photo-library routing is an iOS-only capability',
       );
@@ -81,9 +77,10 @@ void main() {
         return null; // the user dismissed the picker
       });
 
-      final result = await getIt<FilePickerPort>().pickFiles(
+      final result = (await port.pickFiles(
         _photoInvoiceOptions,
-      );
+        context,
+      )).valueOrNull!;
 
       expect(calls.single.method, 'pickFiles');
       final sent = calls.single.arguments as Map<Object?, Object?>;
@@ -108,9 +105,10 @@ void main() {
         return null;
       });
 
-      final result = await getIt<FilePickerPort>().pickFiles(
+      final result = (await port.pickFiles(
         _pdfInvoiceOptions,
-      );
+        context,
+      )).valueOrNull!;
 
       final sent = calls.single.arguments as Map<Object?, Object?>;
       expect(sent[FilePickerWire.source], 'document');
@@ -134,9 +132,10 @@ void main() {
         ];
       });
 
-      final result = await getIt<FilePickerPort>().pickFiles(
+      final result = (await port.pickFiles(
         _photoInvoiceOptions,
-      );
+        context,
+      )).valueOrNull!;
 
       final file = result.files.single;
       expect(file.path, '/tmp/zuraffa_file_picker/IMG_0001.heic');
@@ -147,4 +146,3 @@ void main() {
     });
   });
 }
-
