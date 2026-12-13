@@ -105,7 +105,7 @@ class MethodChannelFilePickerAdapter implements FilePickerPort {
   }
 
   static PickedFile _toPickedFile(Map<Object?, Object?> descriptor) =>
-      PickedFile(
+      PickedFile.fromTrusted(
         path: '${descriptor[FilePickerWire.path] ?? ''}',
         name: '${descriptor[FilePickerWire.name] ?? ''}',
         size: _toInt(descriptor[FilePickerWire.size]),
