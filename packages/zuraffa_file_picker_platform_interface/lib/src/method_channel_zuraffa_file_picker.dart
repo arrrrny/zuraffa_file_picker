@@ -29,9 +29,6 @@ class MethodChannelZuraffaFilePicker extends ZuraffaFilePickerPlatform {
       channel.invokeMethod<String?>(FilePickerWire.saveFile, options);
 
   @override
-  Future<String?> pickDirectory(String? initialDirectory) =>
-      channel.invokeMethod<String?>(
-        FilePickerWire.pickDirectory,
-        initialDirectory,
-      );
+  Future<String?> pickDirectory(String? initialDirectory) => channel
+      .invokeMethod<String?>(FilePickerWire.pickDirectory, initialDirectory);
 }

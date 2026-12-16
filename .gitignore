@@ -19,6 +19,7 @@ packages/zuraffa_file_picker_macos/.flutter-plugins*
 
 # Test/coverage and mutation reports
 coverage/
+mutation-out/
 mutation-test-report/
 
 # Agent working directory

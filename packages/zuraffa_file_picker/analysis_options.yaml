@@ -1,3 +1,5 @@
+include: package:lints/recommended.yaml
+
 # The root package is pure Dart; the federated platform sub-packages
 # (zuraffa_file_picker_android/ios/macos, *_platform_interface) are
 # Flutter plugins analyzed by their own toolchains (flutter analyze).

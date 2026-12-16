@@ -170,9 +170,10 @@ void main() {
             ],
           ),
         );
-      final result =
-          (await adapter.pickFiles(_pdfInvoiceOptions, ZfaContext.root()))
-              .valueOrNull!;
+      final result = (await adapter.pickFiles(
+        _pdfInvoiceOptions,
+        ZfaContext.root(),
+      )).valueOrNull!;
       expect(result.isCanceled, isFalse);
       final file = result.files.single;
       expect(file.path, '/tmp/invoice-1.pdf');
@@ -201,9 +202,10 @@ void main() {
             ],
           ),
         );
-      final result =
-          (await adapter.pickFiles(_photoInvoiceOptions, ZfaContext.root()))
-              .valueOrNull!;
+      final result = (await adapter.pickFiles(
+        _photoInvoiceOptions,
+        ZfaContext.root(),
+      )).valueOrNull!;
       final file = result.files.single;
       expect(file.name, 'invoice-photo.heic');
       expect(file.size, 2457600);
@@ -222,12 +224,14 @@ void main() {
       () async {
         final adapter = InMemoryFilePickerAdapter();
         // No script = the user dismissed the picker.
-        final pdfResult =
-            (await adapter.pickFiles(_pdfInvoiceOptions, ZfaContext.root()))
-                .valueOrNull!;
-        final photoResult =
-            (await adapter.pickFiles(_photoInvoiceOptions, ZfaContext.root()))
-                .valueOrNull!;
+        final pdfResult = (await adapter.pickFiles(
+          _pdfInvoiceOptions,
+          ZfaContext.root(),
+        )).valueOrNull!;
+        final photoResult = (await adapter.pickFiles(
+          _photoInvoiceOptions,
+          ZfaContext.root(),
+        )).valueOrNull!;
         expect(pdfResult.isCanceled, isTrue);
         expect(pdfResult.files, isEmpty);
         expect(photoResult.isCanceled, isTrue);

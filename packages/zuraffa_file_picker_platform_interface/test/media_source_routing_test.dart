@@ -59,31 +59,40 @@ void main() {
   });
 
   group('adapter source resolution', () {
-    test('the ios host resolves media to the photo library on the wire',
-        () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      final scripted = _ScriptedFilePickerPlatform();
-      final adapter = MethodChannelFilePickerAdapter(platform: scripted);
-      await adapter.pickFiles(
-        const FilePickOptions(
-          type: FileType.media,
-          allowedExtensions: ['jpg', 'jpeg', 'png', 'heic'],
-        ),
-        context,
-      );
-      final sent = scripted.receivedArgs.single as Map<Object?, Object?>;
-      expect(sent[FilePickerWire.source], 'photoLibrary');
-      expect(sent[FilePickerWire.type], 'media');
-      expect(sent[FilePickerWire.allowedExtensions],
-          ['jpg', 'jpeg', 'png', 'heic']);
-    });
+    test(
+      'the ios host resolves media to the photo library on the wire',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        final scripted = _ScriptedFilePickerPlatform();
+        final adapter = MethodChannelFilePickerAdapter(platform: scripted);
+        await adapter.pickFiles(
+          const FilePickOptions(
+            type: FileType.media,
+            allowedExtensions: ['jpg', 'jpeg', 'png', 'heic'],
+          ),
+          context,
+        );
+        final sent = scripted.receivedArgs.single as Map<Object?, Object?>;
+        expect(sent[FilePickerWire.source], 'photoLibrary');
+        expect(sent[FilePickerWire.type], 'media');
+        expect(sent[FilePickerWire.allowedExtensions], [
+          'jpg',
+          'jpeg',
+          'png',
+          'heic',
+        ]);
+      },
+    );
 
     test('the ios host keeps custom+pdf on the document picker', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       final scripted = _ScriptedFilePickerPlatform();
       final adapter = MethodChannelFilePickerAdapter(platform: scripted);
       await adapter.pickFiles(
-        const FilePickOptions(type: FileType.custom, allowedExtensions: ['pdf']),
+        const FilePickOptions(
+          type: FileType.custom,
+          allowedExtensions: ['pdf'],
+        ),
         context,
       );
       final sent = scripted.receivedArgs.single as Map<Object?, Object?>;
@@ -91,21 +100,23 @@ void main() {
       expect(sent[FilePickerWire.allowedExtensions], ['pdf']);
     });
 
-    test('an explicit document request overrides the auto photo routing',
-        () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      final scripted = _ScriptedFilePickerPlatform();
-      final adapter = MethodChannelFilePickerAdapter(platform: scripted);
-      await adapter.pickFiles(
-        const FilePickOptions(
-          type: FileType.media,
-          source: PickerSource.document,
-        ),
-        context,
-      );
-      final sent = scripted.receivedArgs.single as Map<Object?, Object?>;
-      expect(sent[FilePickerWire.source], 'document');
-    });
+    test(
+      'an explicit document request overrides the auto photo routing',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        final scripted = _ScriptedFilePickerPlatform();
+        final adapter = MethodChannelFilePickerAdapter(platform: scripted);
+        await adapter.pickFiles(
+          const FilePickOptions(
+            type: FileType.media,
+            source: PickerSource.document,
+          ),
+          context,
+        );
+        final sent = scripted.receivedArgs.single as Map<Object?, Object?>;
+        expect(sent[FilePickerWire.source], 'document');
+      },
+    );
 
     test('an explicit photoLibrary request travels unresolved', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
@@ -122,18 +133,20 @@ void main() {
       expect(sent[FilePickerWire.source], 'photoLibrary');
     });
 
-    test('non-ios hosts resolve the media shape to the document picker',
-        () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      final scripted = _ScriptedFilePickerPlatform();
-      final adapter = MethodChannelFilePickerAdapter(platform: scripted);
-      await adapter.pickFiles(
-        const FilePickOptions(type: FileType.media),
-        context,
-      );
-      final sent = scripted.receivedArgs.single as Map<Object?, Object?>;
-      expect(sent[FilePickerWire.source], 'document');
-    });
+    test(
+      'non-ios hosts resolve the media shape to the document picker',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        final scripted = _ScriptedFilePickerPlatform();
+        final adapter = MethodChannelFilePickerAdapter(platform: scripted);
+        await adapter.pickFiles(
+          const FilePickOptions(type: FileType.media),
+          context,
+        );
+        final sent = scripted.receivedArgs.single as Map<Object?, Object?>;
+        expect(sent[FilePickerWire.source], 'document');
+      },
+    );
 
     test('an explicit host wins over the ambient platform', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
@@ -162,12 +175,14 @@ void main() {
             FilePickerWire.mimeType: 'application/pdf',
           },
         ];
-      final result = (await MethodChannelFilePickerAdapter(
-        platform: scripted,
-      ).pickFiles(
-        const FilePickOptions(type: FileType.custom, allowedExtensions: ['pdf']),
-        context,
-      )).valueOrNull!;
+      final result =
+          (await MethodChannelFilePickerAdapter(platform: scripted).pickFiles(
+            const FilePickOptions(
+              type: FileType.custom,
+              allowedExtensions: ['pdf'],
+            ),
+            context,
+          )).valueOrNull!;
       final file = result.files.single;
       expect(file.path, '/tmp/invoice-1.pdf');
       expect(file.name, 'invoice-1.pdf');
@@ -178,11 +193,12 @@ void main() {
     test('a heic photo descriptor carries name, bytes and mime', () async {
       final scripted = _ScriptedFilePickerPlatform()
         ..pickReply = [_descriptor()];
-      final result = (await MethodChannelFilePickerAdapter(
-        platform: scripted,
-        host: PickerHost.ios,
-      ).pickFiles(const FilePickOptions(type: FileType.media), context))
-          .valueOrNull!;
+      final result =
+          (await MethodChannelFilePickerAdapter(
+                platform: scripted,
+                host: PickerHost.ios,
+              ).pickFiles(const FilePickOptions(type: FileType.media), context))
+              .valueOrNull!;
       final file = result.files.single;
       expect(file.path, '/tmp/a.heic');
       expect(file.name, 'a.heic');
@@ -207,39 +223,47 @@ void main() {
     });
   });
 
-  group('cancellation through the MethodChannel client (spec 002 FR-4)',
-      () {
-    test('a dismissed native picker is the canceled result for both shapes',
-        () async {
-      final scripted = _ScriptedFilePickerPlatform();
-      final adapter = MethodChannelFilePickerAdapter(platform: scripted);
-      final pdfResult = (await adapter.pickFiles(
-        const FilePickOptions(type: FileType.custom, allowedExtensions: ['pdf']),
-        context,
-      )).valueOrNull!;
-      final photoResult = (await adapter.pickFiles(
-        const FilePickOptions(
-          type: FileType.media,
-          allowedExtensions: ['jpg', 'jpeg', 'png', 'heic'],
-        ),
-        context,
-      )).valueOrNull!;
-      expect(pdfResult.isCanceled, isTrue);
-      expect(pdfResult.files, isEmpty);
-      expect(photoResult.isCanceled, isTrue);
-      expect(photoResult.files, isEmpty);
-    });
+  group('cancellation through the MethodChannel client (spec 002 FR-4)', () {
+    test(
+      'a dismissed native picker is the canceled result for both shapes',
+      () async {
+        final scripted = _ScriptedFilePickerPlatform();
+        final adapter = MethodChannelFilePickerAdapter(platform: scripted);
+        final pdfResult = (await adapter.pickFiles(
+          const FilePickOptions(
+            type: FileType.custom,
+            allowedExtensions: ['pdf'],
+          ),
+          context,
+        )).valueOrNull!;
+        final photoResult = (await adapter.pickFiles(
+          const FilePickOptions(
+            type: FileType.media,
+            allowedExtensions: ['jpg', 'jpeg', 'png', 'heic'],
+          ),
+          context,
+        )).valueOrNull!;
+        expect(pdfResult.isCanceled, isTrue);
+        expect(pdfResult.files, isEmpty);
+        expect(photoResult.isCanceled, isTrue);
+        expect(photoResult.files, isEmpty);
+      },
+    );
 
-    test('the channel client surfaces a null reply as null (never throws)',
-        () async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(MethodChannelZuraffaFilePicker.channel,
-              (call) async => null);
-      final raw = await MethodChannelZuraffaFilePicker().pickFiles(const {
-        FilePickerWire.source: 'photoLibrary',
-        FilePickerWire.type: 'media',
-      });
-      expect(raw, isNull);
-    });
+    test(
+      'the channel client surfaces a null reply as null (never throws)',
+      () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              MethodChannelZuraffaFilePicker.channel,
+              (call) async => null,
+            );
+        final raw = await MethodChannelZuraffaFilePicker().pickFiles(const {
+          FilePickerWire.source: 'photoLibrary',
+          FilePickerWire.type: 'media',
+        });
+        expect(raw, isNull);
+      },
+    );
   });
 }

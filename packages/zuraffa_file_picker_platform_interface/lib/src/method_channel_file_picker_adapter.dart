@@ -22,6 +22,11 @@ import 'platform_failures.dart';
 /// A missing or malformed descriptor field degrades to a safe default
 /// (size `0`, mime `null`) instead of crashing the flow.
 class MethodChannelFilePickerAdapter implements FilePickerPort {
+  /// The `ZfaPlatformPort` teardown: the adapter owns no resources of its
+  /// own (the platform instance is process-wide), so this is a no-op.
+  @override
+  Future<void> dispose() async {}
+
   /// The platform instance backing this adapter (defaults to
   /// [ZuraffaFilePickerPlatform.instance]).
   final ZuraffaFilePickerPlatform platform;
@@ -43,6 +48,8 @@ class MethodChannelFilePickerAdapter implements FilePickerPort {
     ZfaContext context,
   ) async {
     try {
+      final aborted = context.abortFailure;
+      if (aborted != null) return Err(aborted);
       final descriptors = await platform.pickFiles({
         FilePickerWire.type: options.type.name,
         FilePickerWire.allowedExtensions: List<String>.of(
@@ -78,6 +85,8 @@ class MethodChannelFilePickerAdapter implements FilePickerPort {
     ZfaContext context,
   ) async {
     try {
+      final aborted = context.abortFailure;
+      if (aborted != null) return Err(aborted);
       return Ok(
         await platform.saveFile({
           if (options.fileName != null)
@@ -98,6 +107,8 @@ class MethodChannelFilePickerAdapter implements FilePickerPort {
     String? initialDirectory,
   }) async {
     try {
+      final aborted = context.abortFailure;
+      if (aborted != null) return Err(aborted);
       return Ok(await platform.pickDirectory(initialDirectory));
     } catch (error) {
       return Err(mapPlatformError(error));

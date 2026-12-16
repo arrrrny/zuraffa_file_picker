@@ -18,7 +18,16 @@ import 'entities/file_save_options/file_save_options.dart';
 /// from the platform boundary. Cancellation is never an exception and
 /// never an [Err]: a dismissed picker resolves to an empty
 /// [FilePickResult] (`isCanceled`) or a `null` path.
-abstract class FilePickerPort {
+abstract class FilePickerPort implements ZfaPlatformPort {
+  /// Releases every resource this port holds.
+  ///
+  /// The `ZfaPlatformPort` lifecycle contract
+  /// (arrrrny/zuraffa_core#362): idempotent, and it must not throw. The
+  /// default implementation releases nothing; an adapter holding native
+  /// handles, subscriptions or scripts overrides it.
+  @override
+  Future<void> dispose() async {}
+
   /// Opens the system file picker for [options].
   ///
   /// Returns the picked files, or an empty [FilePickResult]

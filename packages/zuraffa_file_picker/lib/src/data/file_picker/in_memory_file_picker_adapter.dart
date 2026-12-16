@@ -62,6 +62,11 @@ class InMemoryFilePickerAdapter implements FilePickerPort {
     lastDirectoryInitial = null;
   }
 
+  /// The `ZfaPlatformPort` teardown: releases the scripts this adapter
+  /// holds. Idempotent and never throws.
+  @override
+  Future<void> dispose() async => reset();
+
   AppFailure? _takeFailure() {
     final failure = _nextFailure;
     _nextFailure = null;
@@ -74,6 +79,8 @@ class InMemoryFilePickerAdapter implements FilePickerPort {
     ZfaContext context,
   ) async {
     lastPickOptions = options;
+    final aborted = context.abortFailure;
+    if (aborted != null) return Err(aborted);
     final failure = _takeFailure();
     try {
       if (failure != null) return Err(failure);
@@ -89,6 +96,8 @@ class InMemoryFilePickerAdapter implements FilePickerPort {
     ZfaContext context,
   ) async {
     lastSaveOptions = options;
+    final aborted = context.abortFailure;
+    if (aborted != null) return Err(aborted);
     final failure = _takeFailure();
     try {
       if (failure != null) return Err(failure);
@@ -104,6 +113,8 @@ class InMemoryFilePickerAdapter implements FilePickerPort {
     String? initialDirectory,
   }) async {
     lastDirectoryInitial = initialDirectory;
+    final aborted = context.abortFailure;
+    if (aborted != null) return Err(aborted);
     final failure = _takeFailure();
     try {
       if (failure != null) return Err(failure);

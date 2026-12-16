@@ -54,7 +54,11 @@ void main() {
       r'^  zuraffa_core:\s*\^(\S+)',
       multiLine: true,
     ).firstMatch(text);
-    expect(match, isNotNull, reason: 'app pubspec declares no zuraffa_core pin');
+    expect(
+      match,
+      isNotNull,
+      reason: 'app pubspec declares no zuraffa_core pin',
+    );
     expect(
       match!.group(1),
       startsWith('8.0.0-dev.'),
@@ -86,7 +90,7 @@ void main() {
 
   test('CI exercises every federated member (FR-7)', () {
     final workflow = _read(
-      File('${_repoRoot.path}/.github/workflows/test.yml'),
+      File('${_repoRoot.path}/.github/workflows/ci.yml'),
       'CI workflow',
     );
     for (final member in _members) {
@@ -124,12 +128,16 @@ void main() {
       ),
     ];
     for (final pubspec in pubspecs) {
-      final text = _read(pubspec, '${pubspec.parent.path.split('/').last} pubspec');
-      for (final match in RegExp(r'''path:\s*["']?([^"'\s]+)''').allMatches(
-        text,
-      )) {
-        final resolved =
-            Uri.file('${pubspec.parent.path}/').resolve(match.group(1)!);
+      final text = _read(
+        pubspec,
+        '${pubspec.parent.path.split('/').last} pubspec',
+      );
+      for (final match in RegExp(
+        r'''path:\s*["']?([^"'\s]+)''',
+      ).allMatches(text)) {
+        final resolved = Uri.file(
+          '${pubspec.parent.path}/',
+        ).resolve(match.group(1)!);
         expect(
           resolved.toFilePath().startsWith('${_repoRoot.path}/'),
           isTrue,

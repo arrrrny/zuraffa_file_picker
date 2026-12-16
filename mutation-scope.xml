@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mutations version="1.2">
+  <!-- The launch gate's scope: pure-Dart behavior with a deterministic,
+       platform-free mirror test. The platform adapters are exercised by the
+       Flutter suites instead (they need a widget binding). -->
+  <files>
+    <file>packages/zuraffa_file_picker/lib/src/domain/picker_source_router.dart</file>
+  </files>
+  <commands>
+    <command group="test" working-directory="packages/zuraffa_file_picker">dart test -j 2 test/media_source_test.dart</command>
+  </commands>
+</mutations>

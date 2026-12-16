@@ -13,7 +13,7 @@ class ZuraffaFilePickerIOS {
     // PHPickerViewController for the photo-library source — and the port
     // must resolve `media`/`image`/`video` to the photo library whatever
     // the test host's ambient defaultTargetPlatform is.
-    setPlatformFilePickerPortFactory(
+    registerFilePickerPlatformPort(
       () => MethodChannelFilePickerAdapter(host: PickerHost.ios),
     );
   }
