@@ -343,7 +343,10 @@ void main() {
     });
 
     test('a port without its own dispose inherits the no-op default', () async {
-      await _BarePort().dispose();
+      final port = _BarePort();
+      await expectLater(port.dispose(), completes);
+      // The default is idempotent like every port's dispose contract.
+      await expectLater(port.dispose(), completes);
     });
 
     test('the in-memory adapter dispose releases its scripts', () async {

@@ -65,16 +65,22 @@ class FilePickerModule extends ZfaModule {
   /// [start]: it releases nothing twice and never throws.
   ///
   /// The module owns the port only when none was injected, so stopping it
-  /// releases the platform contract through the registry. `resetForTesting`
-  /// disposes the cached port and keeps the registry open for the next
-  /// start (the terminal `dispose()` would close it for good); a
-  /// caller-injected port is the caller's to release.
+  /// releases the platform contract through the registry. The registry keeps
+  /// the registered factory, so the next `port` read rebuilds the platform
+  /// adapter instead of the in-memory default; a caller-injected port is the
+  /// caller's to release.
   @override
   Future<void> stop() async {
     if (!_started) return;
     _started = false;
+    _service = null;
     if (_injectedPort == null) {
-      await filePickerPorts.resetForTesting();
+      try {
+        await filePickerPorts.resetForTesting();
+      } on StateError {
+        // The registry was already disposed (the terminal `dispose()` ran
+        // before this teardown): there is nothing left to release.
+      }
     }
   }
 }

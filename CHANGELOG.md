@@ -1,6 +1,6 @@
 ## 8.0.0-dev.41 - 2026-12-16
 
-- Federated v8 launch: lockstep 8.0.0-dev.41 across all members on `zuraffa_core` 8.0.0-dev.40 and `zorphy_annotation` ^3.9.1, endorsed `default_package` platform registration, hardened launch CI (`permissions:`, SHA pins, `--fatal-infos`, native builds), `api.txt` golden and the `zuraffa_mutation_gate`.
+- Federated v8 launch: lockstep 8.0.0-dev.41 across all members on `zuraffa_core` 8.0.0-dev.41 and `zorphy_annotation` ^3.9.1, endorsed `default_package` platform registration, hardened launch CI (`permissions:`, SHA pins, `--fatal-infos`, native builds), `api.txt` golden and the `zuraffa_mutation_gate`.
 
 ## 7.6.1 - 2026-11-20
 

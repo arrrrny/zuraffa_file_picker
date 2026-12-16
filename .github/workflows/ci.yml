@@ -22,9 +22,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+      # The workspace contains Flutter members, and pub detects the Flutter
+      # SDK from the `dart` on PATH: install Flutter (which ships Dart), not a
+      # bare Dart SDK, or `dart pub get` cannot resolve `flutter: sdk: flutter`.
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
-          sdk: stable
+          channel: stable
+          cache: true
       - name: Resolve
         run: dart pub get
       - name: Format
@@ -77,6 +81,40 @@ jobs:
         run: flutter analyze --fatal-infos
       - name: Test
         run: flutter test --concurrency=2
+
+  publish:
+    # Every member must stay packageable: this is a publish milestone, and a
+    # missing file or bad pubspec metadata should fail here, not at release
+    # time (the deleted test.yml ran this per member).
+    name: Publish dry run (${{ matrix.package }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: zuraffa_file_picker
+            dir: packages/zuraffa_file_picker
+          - package: zuraffa_file_picker_platform_interface
+            dir: packages/zuraffa_file_picker_platform_interface
+          - package: zuraffa_file_picker_android
+            dir: packages/zuraffa_file_picker_android
+          - package: zuraffa_file_picker_ios
+            dir: packages/zuraffa_file_picker_ios
+          - package: zuraffa_file_picker_macos
+            dir: packages/zuraffa_file_picker_macos
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve
+        run: flutter pub get
+      - name: Publish dry run
+        run: dart pub publish --dry-run
 
   native:
     # The launch proof that each OS implementation actually compiles against

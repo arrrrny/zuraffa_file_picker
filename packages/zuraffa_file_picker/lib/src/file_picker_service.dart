@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'data/file_picker/in_memory_file_picker_adapter.dart';
@@ -73,12 +75,36 @@ class FilePickerService {
 /// registration time; tests reset it through `resetForTesting()` instead of
 /// leaking one case's adapter into the next.
 final ZfaPlatformPortRegistry<FilePickerPort> filePickerPorts =
-    ZfaPlatformPortRegistry<FilePickerPort>(InMemoryFilePickerAdapter.new);
+    ZfaPlatformPortRegistry<FilePickerPort>(_createFilePickerPort);
+
+/// The platform package's registered factory, kept beside the registry.
+///
+/// A registry's lazy factory is fixed at construction, so a reset (which
+/// forgets the cached port) would fall back to the in-memory adapter and
+/// silently lose the OS picker for every later consumer. Re-reading this
+/// factory on every create makes the platform port come back after a reset.
+FilePickerPort Function()? _platformPortFactory;
+
+FilePickerPort _createFilePickerPort() =>
+    _platformPortFactory?.call() ?? InMemoryFilePickerAdapter();
+
+/// The port [registerFilePickerPlatformPort] installed last.
+FilePickerPort? _registeredPlatformPort;
 
 /// Called by a platform package at registration time to supply the real
 /// [FilePickerPort] (bridged onto its native [ZuraffaFilePickerPlatform]).
+///
+/// Re-registering replaces the port and releases the one it replaced:
+/// `ZfaPlatformPortRegistry.register` deliberately does not dispose.
 void registerFilePickerPlatformPort(FilePickerPort Function() factory) {
-  filePickerPorts.register(factory());
+  _platformPortFactory = factory;
+  final previous = _registeredPlatformPort;
+  final next = factory();
+  _registeredPlatformPort = next;
+  filePickerPorts.register(next);
+  if (previous != null && !identical(previous, next)) {
+    unawaited(previous.dispose());
+  }
 }
 
 /// The default [FilePickerPort] when the caller injects none: the platform
