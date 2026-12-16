@@ -19,3 +19,10 @@ dependency_overrides:
   # Fleet-wide xml policy: pin the override to the latest xml so graphs that
   # still transitively pull the abandoned minio (xml 6.x) resolve cleanly.
   xml: 7.1.0
+
+dev_dependencies:
+  # Workspace-level gates: the API golden, the CI manifest/coverage engine
+  # and the mutation grader the launch CI runs.
+  api_summary: ^1.3.1
+  zuraffa_ci: ^1.0.0
+  zuraffa_mutation_gate: ^0.11.1

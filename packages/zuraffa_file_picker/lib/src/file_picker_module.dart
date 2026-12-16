@@ -16,20 +16,20 @@ import 'file_picker_service.dart';
 /// final result = await module.service.pickFiles();
 /// ```
 class FilePickerModule extends ZfaModule {
-  /// Creates the module over [port] (the in-memory default when omitted).
-  FilePickerModule({FilePickerPort? port})
-    : _port = port ?? defaultFilePickerPort();
+  /// Creates the module over [port] (the registered platform port, or the
+  /// in-memory default, when omitted).
+  FilePickerModule({FilePickerPort? port}) : _injectedPort = port;
 
-  final FilePickerPort _port;
+  final FilePickerPort? _injectedPort;
   FilePickerService? _service;
   bool _started = false;
 
-  /// The capability port this module owns.
-  FilePickerPort get port => _port;
+  /// The capability port this module owns: the injected one, or the
+  /// process-wide platform registry's port resolved lazily.
+  FilePickerPort get port => _injectedPort ?? filePickerPorts.port;
 
   /// The service built over [port].
-  FilePickerService get service =>
-      _service ??= FilePickerService(port: _port);
+  FilePickerService get service => _service ??= FilePickerService(port: port);
 
   /// Stable unique module identifier.
   @override
@@ -63,9 +63,18 @@ class FilePickerModule extends ZfaModule {
 
   /// Reverse-order teardown. Idempotent and safe after a partial
   /// [start]: it releases nothing twice and never throws.
+  ///
+  /// The module owns the port only when none was injected, so stopping it
+  /// releases the platform contract through the registry. `resetForTesting`
+  /// disposes the cached port and keeps the registry open for the next
+  /// start (the terminal `dispose()` would close it for good); a
+  /// caller-injected port is the caller's to release.
   @override
   Future<void> stop() async {
     if (!_started) return;
     _started = false;
+    if (_injectedPort == null) {
+      await filePickerPorts.resetForTesting();
+    }
   }
 }

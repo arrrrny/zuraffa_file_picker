@@ -11,6 +11,7 @@ void main() {
 
   tearDown(() {
     ZuraffaFilePickerPlatform.instance = DefaultZuraffaFilePickerPlatform();
+    return filePickerPorts.resetForTesting();
   });
 
   test('registerWith() binds the MethodChannel platform implementation', () {

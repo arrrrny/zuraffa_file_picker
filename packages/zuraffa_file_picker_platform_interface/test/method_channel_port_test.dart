@@ -133,14 +133,10 @@ void main() {
       });
       expect(calls.single.method, 'pickFiles');
       expect(calls.single.arguments, isA<Map<Object?, Object?>>());
-      expect(
-        (calls.single.arguments as Map)[FilePickerWire.type],
-        'image',
-      );
+      expect((calls.single.arguments as Map)[FilePickerWire.type], 'image');
     });
 
-    test('a descriptor list survives the codec as descriptor maps',
-        () async {
+    test('a descriptor list survives the codec as descriptor maps', () async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(MethodChannelZuraffaFilePicker.channel, (
             call,
@@ -246,12 +242,14 @@ void main() {
     test('saveFile forwards options and returns the path', () async {
       final scripted = _ScriptedFilePickerPlatform()
         ..saveReply = '/tmp/out.pdf';
-      final path = (await MethodChannelFilePickerAdapter(
-        platform: scripted,
-      ).saveFile(
-        const FileSaveOptions(fileName: 'out.pdf', initialDirectory: '/tmp'),
-        context,
-      )).valueOrNull;
+      final path =
+          (await MethodChannelFilePickerAdapter(platform: scripted).saveFile(
+            const FileSaveOptions(
+              fileName: 'out.pdf',
+              initialDirectory: '/tmp',
+            ),
+            context,
+          )).valueOrNull;
       expect(path, '/tmp/out.pdf');
       final sent = scripted.receivedArgs.single as Map<Object?, Object?>;
       expect(sent[FilePickerWire.fileName], 'out.pdf');
@@ -280,22 +278,21 @@ void main() {
       expect(path, '/tmp/docs');
     });
 
-    test('constructor-supplied platform wins; default consults the registry',
-        () async {
-      final scripted = _ScriptedFilePickerPlatform();
-      final adapter = MethodChannelFilePickerAdapter(platform: scripted);
-      expect(identical(adapter.platform, scripted), isTrue);
+    test(
+      'constructor-supplied platform wins; default consults the registry',
+      () async {
+        final scripted = _ScriptedFilePickerPlatform();
+        final adapter = MethodChannelFilePickerAdapter(platform: scripted);
+        expect(identical(adapter.platform, scripted), isTrue);
 
-      final registered = _ScriptedFilePickerPlatform();
-      ZuraffaFilePickerPlatform.instance = registered;
-      expect(
-        identical(
-          MethodChannelFilePickerAdapter().platform,
-          registered,
-        ),
-        isTrue,
-      );
-    });
+        final registered = _ScriptedFilePickerPlatform();
+        ZuraffaFilePickerPlatform.instance = registered;
+        expect(
+          identical(MethodChannelFilePickerAdapter().platform, registered),
+          isTrue,
+        );
+      },
+    );
   });
 
   group('boundary failure mapping (v8 typed failures)', () {
@@ -313,22 +310,22 @@ void main() {
     });
 
     test('a deadline becomes TimeoutFailure', () async {
-      final result = await pickWithError(
-        PlatformException(code: 'timeout'),
-      );
+      final result = await pickWithError(PlatformException(code: 'timeout'));
       expect(result.errorOrNull, isA<TimeoutFailure>());
     });
 
-    test('a transport error becomes NetworkFailure with its vendor code',
-        () async {
-      final result = await pickWithError(
-        PlatformException(code: 'network_reset', message: 'socket closed'),
-      );
-      final failure = result.errorOrNull;
-      expect(failure, isA<NetworkFailure>());
-      expect(failure!.code, 'network_reset');
-      expect((failure as NetworkFailure).vendorCode, 'network_reset');
-    });
+    test(
+      'a transport error becomes NetworkFailure with its vendor code',
+      () async {
+        final result = await pickWithError(
+          PlatformException(code: 'network_reset', message: 'socket closed'),
+        );
+        final failure = result.errorOrNull;
+        expect(failure, isA<NetworkFailure>());
+        expect(failure!.code, 'network_reset');
+        expect((failure as NetworkFailure).vendorCode, 'network_reset');
+      },
+    );
 
     test('expired credentials become UnauthenticatedFailure', () async {
       final result = await pickWithError(
@@ -345,28 +342,32 @@ void main() {
       expect(result.errorOrNull!.code, 'unavailable');
     });
 
-    test('an unknown platform code is preserved on UnexpectedFailure',
-        () async {
-      final result = await pickWithError(
-        PlatformException(code: 'weird_native_error', message: 'boom'),
-      );
-      expect(result.errorOrNull, isA<UnexpectedFailure>());
-      expect(result.errorOrNull!.code, 'weird_native_error');
-      expect(result.errorOrNull!.message, 'boom');
-    });
+    test(
+      'an unknown platform code is preserved on UnexpectedFailure',
+      () async {
+        final result = await pickWithError(
+          PlatformException(code: 'weird_native_error', message: 'boom'),
+        );
+        expect(result.errorOrNull, isA<UnexpectedFailure>());
+        expect(result.errorOrNull!.code, 'weird_native_error');
+        expect(result.errorOrNull!.message, 'boom');
+      },
+    );
 
     test('an arbitrary thrown error still becomes a typed failure', () async {
       final result = await pickWithError(StateError('bad state'));
       expect(result.errorOrNull, isNotNull);
     });
 
-    test('a dismissed picker stays an Ok canceled result, never an Err',
-        () async {
-      final result = (await MethodChannelFilePickerAdapter(
-        platform: _ScriptedFilePickerPlatform(),
-      ).pickFiles(const FilePickOptions(), context)).valueOrNull!;
-      expect(result.isCanceled, isTrue);
-    });
+    test(
+      'a dismissed picker stays an Ok canceled result, never an Err',
+      () async {
+        final result = (await MethodChannelFilePickerAdapter(
+          platform: _ScriptedFilePickerPlatform(),
+        ).pickFiles(const FilePickOptions(), context)).valueOrNull!;
+        expect(result.isCanceled, isTrue);
+      },
+    );
   });
 }
 
@@ -382,10 +383,8 @@ class _ThrowingFilePickerPlatform extends ZuraffaFilePickerPlatform {
   ) async => throw error;
 
   @override
-  Future<String?> saveFile(Map<Object?, Object?> options) async =>
-      throw error;
+  Future<String?> saveFile(Map<Object?, Object?> options) async => throw error;
 
   @override
-  Future<String?> pickDirectory(String? initialDirectory) async =>
-      throw error;
+  Future<String?> pickDirectory(String? initialDirectory) async => throw error;
 }

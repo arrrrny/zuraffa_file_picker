@@ -61,9 +61,7 @@ abstract class ZuraffaFilePickerPlatform extends PlatformInterface {
 
   /// Opens the file picker; returns one descriptor map per picked file,
   /// or `null` when the user dismissed the picker.
-  Future<List<Map<Object?, Object?>>?> pickFiles(
-    Map<Object?, Object?> options,
-  );
+  Future<List<Map<Object?, Object?>>?> pickFiles(Map<Object?, Object?> options);
 
   /// Opens the save flow; returns the saved path, or `null` when the
   /// user dismissed it.

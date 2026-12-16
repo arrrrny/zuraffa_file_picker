@@ -58,8 +58,7 @@ AppFailure mapPlatformError(Object error) {
         provider: 'zuraffa_file_picker',
       );
     }
-    if (normalized.contains('unavailable') ||
-        normalized.contains('missing')) {
+    if (normalized.contains('unavailable') || normalized.contains('missing')) {
       return AppFailure.unexpected(message: message, code: 'unavailable');
     }
     return AppFailure.unexpected(message: message, code: vendorCode);

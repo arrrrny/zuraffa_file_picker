@@ -66,25 +66,22 @@ class FilePickerService {
   );
 }
 
-/// Optional factory installed by a federated platform package so apps get
-/// the real OS picker without wiring the adapter by hand.
+/// The typed, test-resettable slot for the platform [FilePickerPort]
+/// (the kernel's `ZfaPlatformPortRegistry`, arrrrny/zuraffa_core#362).
 ///
-/// `zuraffa_file_picker_android` / `_ios` / `_macos` call
-/// [setPlatformFilePickerPortFactory] from their `registerWith()` (which
-/// Flutter runs when the app starts). Until one does, the package stays
-/// pure Dart and defaults to [InMemoryFilePickerAdapter] — so it tests
-/// without a platform (FR-005) and consumers can still inject a custom
-/// [FilePickerPort].
-FilePickerPort? Function()? _platformPortFactory;
+/// The federated platform packages replace the in-memory default at
+/// registration time; tests reset it through `resetForTesting()` instead of
+/// leaking one case's adapter into the next.
+final ZfaPlatformPortRegistry<FilePickerPort> filePickerPorts =
+    ZfaPlatformPortRegistry<FilePickerPort>(InMemoryFilePickerAdapter.new);
 
 /// Called by a platform package at registration time to supply the real
 /// [FilePickerPort] (bridged onto its native [ZuraffaFilePickerPlatform]).
-void setPlatformFilePickerPortFactory(FilePickerPort Function() factory) {
-  _platformPortFactory = factory;
+void registerFilePickerPlatformPort(FilePickerPort Function() factory) {
+  filePickerPorts.register(factory());
 }
 
 /// The default [FilePickerPort] when the caller injects none: the platform
 /// package's real adapter if one registered, otherwise the in-memory
 /// default.
-FilePickerPort defaultFilePickerPort() =>
-    _platformPortFactory?.call() ?? InMemoryFilePickerAdapter();
+FilePickerPort defaultFilePickerPort() => filePickerPorts.port;

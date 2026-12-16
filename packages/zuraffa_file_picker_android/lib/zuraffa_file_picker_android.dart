@@ -8,6 +8,6 @@ import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platf
 class ZuraffaFilePickerAndroid {
   static void registerWith() {
     ZuraffaFilePickerPlatform.instance = MethodChannelZuraffaFilePicker();
-    setPlatformFilePickerPortFactory(() => MethodChannelFilePickerAdapter());
+    registerFilePickerPlatformPort(() => MethodChannelFilePickerAdapter());
   }
 }

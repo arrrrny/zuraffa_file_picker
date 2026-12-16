@@ -34,6 +34,7 @@ void main() {
     ZuraffaFilePickerPlatform.instance = DefaultZuraffaFilePickerPlatform();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(MethodChannelZuraffaFilePicker.channel, null);
+    return filePickerPorts.resetForTesting();
   });
 
   test('registerWith() binds the MethodChannel platform implementation', () {
@@ -67,82 +68,92 @@ void main() {
       );
     });
 
-    test('the photo invoice shape routes to the photo library on the channel',
-        () async {
-      final calls = <MethodCall>[];
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(MethodChannelZuraffaFilePicker.channel,
-              (call) async {
-        calls.add(call);
-        return null; // the user dismissed the picker
-      });
+    test(
+      'the photo invoice shape routes to the photo library on the channel',
+      () async {
+        final calls = <MethodCall>[];
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(MethodChannelZuraffaFilePicker.channel, (
+              call,
+            ) async {
+              calls.add(call);
+              return null; // the user dismissed the picker
+            });
 
-      final result = (await port.pickFiles(
-        _photoInvoiceOptions,
-        context,
-      )).valueOrNull!;
+        final result = (await port.pickFiles(
+          _photoInvoiceOptions,
+          context,
+        )).valueOrNull!;
 
-      expect(calls.single.method, 'pickFiles');
-      final sent = calls.single.arguments as Map<Object?, Object?>;
-      expect(sent[FilePickerWire.source], 'photoLibrary');
-      expect(sent[FilePickerWire.type], 'media');
-      expect(
-        sent[FilePickerWire.allowedExtensions],
-        ['jpg', 'jpeg', 'png', 'heic'],
-      );
-      // A dismissed PHPicker resolves empty — cancellation is a value.
-      expect(result.isCanceled, isTrue);
-      expect(result.files, isEmpty);
-    });
+        expect(calls.single.method, 'pickFiles');
+        final sent = calls.single.arguments as Map<Object?, Object?>;
+        expect(sent[FilePickerWire.source], 'photoLibrary');
+        expect(sent[FilePickerWire.type], 'media');
+        expect(sent[FilePickerWire.allowedExtensions], [
+          'jpg',
+          'jpeg',
+          'png',
+          'heic',
+        ]);
+        // A dismissed PHPicker resolves empty — cancellation is a value.
+        expect(result.isCanceled, isTrue);
+        expect(result.files, isEmpty);
+      },
+    );
 
-    test('the PDF invoice shape routes to the document picker on the channel',
-        () async {
-      final calls = <MethodCall>[];
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(MethodChannelZuraffaFilePicker.channel,
-              (call) async {
-        calls.add(call);
-        return null;
-      });
+    test(
+      'the PDF invoice shape routes to the document picker on the channel',
+      () async {
+        final calls = <MethodCall>[];
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(MethodChannelZuraffaFilePicker.channel, (
+              call,
+            ) async {
+              calls.add(call);
+              return null;
+            });
 
-      final result = (await port.pickFiles(
-        _pdfInvoiceOptions,
-        context,
-      )).valueOrNull!;
+        final result = (await port.pickFiles(
+          _pdfInvoiceOptions,
+          context,
+        )).valueOrNull!;
 
-      final sent = calls.single.arguments as Map<Object?, Object?>;
-      expect(sent[FilePickerWire.source], 'document');
-      expect(sent[FilePickerWire.allowedExtensions], ['pdf']);
-      expect(result.isCanceled, isTrue);
-    });
+        final sent = calls.single.arguments as Map<Object?, Object?>;
+        expect(sent[FilePickerWire.source], 'document');
+        expect(sent[FilePickerWire.allowedExtensions], ['pdf']);
+        expect(result.isCanceled, isTrue);
+      },
+    );
 
-    test('a heic descriptor from the photo source becomes a full PickedFile',
-        () async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(MethodChannelZuraffaFilePicker.channel,
-              (call) async {
-        return [
-          {
-            FilePickerWire.path:
-                '/tmp/zuraffa_file_picker/IMG_0001.heic',
-            FilePickerWire.name: 'IMG_0001.heic',
-            FilePickerWire.size: 2457600,
-            FilePickerWire.mimeType: 'image/heic',
-          },
-        ];
-      });
+    test(
+      'a heic descriptor from the photo source becomes a full PickedFile',
+      () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(MethodChannelZuraffaFilePicker.channel, (
+              call,
+            ) async {
+              return [
+                {
+                  FilePickerWire.path: '/tmp/zuraffa_file_picker/IMG_0001.heic',
+                  FilePickerWire.name: 'IMG_0001.heic',
+                  FilePickerWire.size: 2457600,
+                  FilePickerWire.mimeType: 'image/heic',
+                },
+              ];
+            });
 
-      final result = (await port.pickFiles(
-        _photoInvoiceOptions,
-        context,
-      )).valueOrNull!;
+        final result = (await port.pickFiles(
+          _photoInvoiceOptions,
+          context,
+        )).valueOrNull!;
 
-      final file = result.files.single;
-      expect(file.path, '/tmp/zuraffa_file_picker/IMG_0001.heic');
-      expect(file.name, 'IMG_0001.heic');
-      expect(file.size, 2457600);
-      expect(file.mimeType, 'image/heic');
-      expect(result.isCanceled, isFalse);
-    });
+        final file = result.files.single;
+        expect(file.path, '/tmp/zuraffa_file_picker/IMG_0001.heic');
+        expect(file.name, 'IMG_0001.heic');
+        expect(file.size, 2457600);
+        expect(file.mimeType, 'image/heic');
+        expect(result.isCanceled, isFalse);
+      },
+    );
   });
 }

@@ -17,10 +17,8 @@ class FlowEntry {
 /// [FilePickerService], records the outcome in the flow log, and surfaces
 /// failures verbatim instead of swallowing them.
 class PickerController extends ChangeNotifier {
-  PickerController({
-    required this.live,
-    required this.simulatorAdapter,
-  }) : simulator = FilePickerService(port: simulatorAdapter);
+  PickerController({required this.live, required this.simulatorAdapter})
+    : simulator = FilePickerService(port: simulatorAdapter);
 
   /// The platform-registered stack (real method-channel adapters).
   final FilePickerService live;

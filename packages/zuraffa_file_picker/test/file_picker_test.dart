@@ -3,6 +3,8 @@
 // FR-001 port contract · FR-002 entities · FR-003 use case ·
 // FR-004 file type · FR-005 in-memory adapter · FR-006 ZfaModule
 // composition (v8: constructor-injected ports, no service locator).
+import 'dart:typed_data';
+
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
@@ -89,19 +91,16 @@ void main() {
   group('in-memory adapter (FR-005)', () {
     test('every operation defaults to "user canceled"', () async {
       final adapter = InMemoryFilePickerAdapter();
-      final picked = await adapter.pickFiles(
-        const FilePickOptions(),
-        context,
+      final picked = await adapter.pickFiles(const FilePickOptions(), context);
+      expect(
+        picked.getOrElse(() => fail('unexpected failure')).isCanceled,
+        isTrue,
       );
-      expect(picked.getOrElse(() => fail('unexpected failure')).isCanceled, isTrue);
       expect(
         (await adapter.saveFile(const FileSaveOptions(), context)).valueOrNull,
         isNull,
       );
-      expect(
-        (await adapter.pickDirectory(context)).valueOrNull,
-        isNull,
-      );
+      expect((await adapter.pickDirectory(context)).valueOrNull, isNull);
     });
 
     test('scripts a one-shot pick result, then cancels again', () async {
@@ -131,10 +130,7 @@ void main() {
         (await adapter.saveFile(const FileSaveOptions(), context)).valueOrNull,
         isNull,
       );
-      expect(
-        (await adapter.pickDirectory(context)).valueOrNull,
-        '/tmp/docs',
-      );
+      expect((await adapter.pickDirectory(context)).valueOrNull, '/tmp/docs');
       expect((await adapter.pickDirectory(context)).valueOrNull, isNull);
     });
 
@@ -215,10 +211,7 @@ void main() {
       final result = await picker.pickFiles(
         const FilePickOptions(type: FileType.custom),
       );
-      expect(
-        result.errorOrNull?.code,
-        'missing_allowed_extensions',
-      );
+      expect(result.errorOrNull?.code, 'missing_allowed_extensions');
       expect(result.errorOrNull, isA<UnexpectedFailure>());
     });
 
@@ -261,10 +254,10 @@ void main() {
   });
 
   group('FilePickerModule (FR-006, ZfaModule)', () {
-    tearDown(() {
-      // Restore the pure-Dart default: a factory that reproduces the
-      // built-in fallback.
-      setPlatformFilePickerPortFactory(InMemoryFilePickerAdapter.new);
+    tearDown(() async {
+      // Restore the pure-Dart default: release whatever port a case
+      // registered so the next one starts from the in-memory adapter.
+      await filePickerPorts.resetForTesting();
     });
 
     test('declares its id and no dependencies', () {
@@ -307,10 +300,106 @@ void main() {
       expect(module.service.port, same(adapter));
     });
 
-    test('the platform factory supplies the default port', () {
+    test('the platform registry supplies the default port', () {
       final adapter = InMemoryFilePickerAdapter();
-      setPlatformFilePickerPortFactory(() => adapter);
+      filePickerPorts.register(adapter);
       expect(FilePickerModule().port, same(adapter));
     });
   });
+
+  group('port lifecycle and convenience surface', () {
+    test('saveFile and pickDirectory default to a root context', () async {
+      final adapter = InMemoryFilePickerAdapter()
+        ..setNextSavePath('/tmp/out.png')
+        ..setNextDirectory('/tmp/dir');
+      final service = FilePickerService(port: adapter);
+
+      final saved = await service.saveFile();
+      final directory = await service.pickDirectory(
+        initialDirectory: '/tmp/start',
+      );
+
+      expect(saved.valueOrNull, '/tmp/out.png');
+      expect(directory.valueOrNull, '/tmp/dir');
+      expect(adapter.lastDirectoryInitial, '/tmp/start');
+    });
+
+    test('FileSaveOptions.toString names every field', () {
+      final options = FileSaveOptions(
+        fileName: 'out.txt',
+        initialDirectory: '/tmp',
+        bytes: Uint8List(3),
+      );
+      expect(options.toString(), contains('out.txt'));
+      expect(options.toString(), contains('/tmp'));
+      expect(options.toString(), contains('3 bytes'));
+    });
+
+    test('registerFilePickerPlatformPort installs the adapter', () async {
+      final adapter = InMemoryFilePickerAdapter();
+      registerFilePickerPlatformPort(() => adapter);
+      expect(filePickerPorts.port, same(adapter));
+      await filePickerPorts.resetForTesting();
+    });
+
+    test('a port without its own dispose inherits the no-op default', () async {
+      await _BarePort().dispose();
+    });
+
+    test('the in-memory adapter dispose releases its scripts', () async {
+      final adapter = InMemoryFilePickerAdapter()..setNextSavePath('/tmp/x');
+      await adapter.dispose();
+      final saved = await adapter.saveFile(const FileSaveOptions(), context);
+      expect(saved.valueOrNull, isNull);
+    });
+
+    test('a scripted failure maps on pickDirectory too', () async {
+      final adapter = InMemoryFilePickerAdapter()
+        ..setNextFailure(AppFailure.policyDenied(message: 'no access'));
+      final result = await adapter.pickDirectory(context);
+      expect(result.errorOrNull, isA<PolicyDeniedFailure>());
+    });
+
+    test('a cancelled context short-circuits every operation', () async {
+      final adapter = InMemoryFilePickerAdapter()
+        ..setNextSavePath('/tmp/x')
+        ..setNextDirectory('/tmp/d');
+      final cancelled = ZfaContext.root(
+        cancellation: CancellationToken()..cancel(),
+      );
+
+      expect(
+        (await adapter.saveFile(
+          const FileSaveOptions(),
+          cancelled,
+        )).errorOrNull,
+        isA<CancelledFailure>(),
+      );
+      expect(
+        (await adapter.pickDirectory(cancelled)).errorOrNull,
+        isA<CancelledFailure>(),
+      );
+    });
+  });
+}
+
+/// A minimal port that relies on the interface's default [dispose].
+class _BarePort extends FilePickerPort {
+  @override
+  Future<Result<FilePickResult, AppFailure>> pickFiles(
+    FilePickOptions options,
+    ZfaContext context,
+  ) async => Ok(FilePickResult.canceled);
+
+  @override
+  Future<Result<String?, AppFailure>> saveFile(
+    FileSaveOptions options,
+    ZfaContext context,
+  ) async => const Ok(null);
+
+  @override
+  Future<Result<String?, AppFailure>> pickDirectory(
+    ZfaContext context, {
+    String? initialDirectory,
+  }) async => const Ok(null);
 }
