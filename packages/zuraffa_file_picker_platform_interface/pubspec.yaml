@@ -3,7 +3,7 @@ description: >-
   The platform interface contract for zuraffa_file_picker: the
   MethodChannel protocol and the FilePickerPort bridge platform
   implementations conform to.
-version: 8.0.0-dev.46
+version: 8.0.0-dev.45
 homepage: https://zuraffa.com
 
 environment:
@@ -17,7 +17,7 @@ dependencies:
     sdk: flutter
   plugin_platform_interface: ^2.1.8
   zuraffa_core: ^8.0.0-dev.45
-  zuraffa_file_picker: ^8.0.0-dev.46
+  zuraffa_file_picker: ^8.0.0-dev.45
 
 dev_dependencies:
   flutter_lints: ^6.0.0
