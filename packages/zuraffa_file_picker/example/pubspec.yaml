@@ -11,6 +11,9 @@ environment:
 resolution: workspace
 
 dependencies:
+  # The Flutter SDK exact-pins `material_color_utilities` 0.13.0 (0.13.1 is
+  # available): a Latest-only hold, not this repo's constraint (issue #13).
+  # It moves only with a Flutter SDK upgrade.
   flutter:
     sdk: flutter
 
