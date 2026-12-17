@@ -16,13 +16,6 @@ workspace:
   - packages/zuraffa_file_picker_ios
   - packages/zuraffa_file_picker_macos
 
-dependency_overrides:
-  # Fleet-wide xml policy: one pinned xml version for every repo so graphs
-  # that still transitively pull the abandoned minio (xml 6.x) resolve
-  # cleanly. xml 7.2.0 is available and resolves, but the pin is policy, not
-  # drift (issue #13): the fleet moves its single xml version together, not
-  # per repo.
-  xml: 7.1.0
 
 dev_dependencies:
   # Workspace-level gates: the API golden, the CI manifest/coverage engine

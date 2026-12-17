@@ -1,4 +1,5 @@
 environment:
+  flutter: >=3.41.0
   sdk: ^3.11.0
 package:zuraffa_file_picker/zuraffa_file_picker.dart:
   filePickerPorts (static getter: ZfaPlatformPortRegistry<FilePickerPort>)
@@ -79,7 +80,7 @@ package:zuraffa_file_picker/zuraffa_file_picker.dart:
   PickFilesUseCase (class extends Object):
     new (constructor: PickFilesUseCase Function(FilePickerPort))
     call (method: Future<Result<FilePickResult, AppFailure>> Function(FilePickOptions, ZfaContext))
-  PickedFile (class extends Object implements ZorphyEntityBase<String>, final):
+  PickedFile (class extends Object implements ZorphyEntityBase<String>, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphySingleKeyDescriptor<PickedFile>)
     lenses (static const getter: PickedFileLenses = PickedFileLenses())
     mimeTypePointer (static const getter: String = '/mimeType')
@@ -173,32 +174,33 @@ dart:core:
   int (referenced)
 dart:typed_data:
   Uint8List (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.9.1):
+package:zorphy_annotation/src/archetype_bases.dart (^3.9.6):
+  ZorphyBoundedWireEncodable (referenced)
   ZorphyEntityBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.9.1):
+package:zorphy_annotation/src/boundary.dart (^3.9.6):
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.9.1):
+package:zorphy_annotation/src/lens.dart (^3.9.6):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/patch.dart (^3.9.1):
+package:zorphy_annotation/src/patch.dart (^3.9.6):
   PatchValue (referenced)
   ZorphyPatch (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.9.1):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.9.6):
   ZorphySingleKeyDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.9.1):
+package:zorphy_annotation/src/zorphy_field.dart (^3.9.6):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.9.1):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.9.6):
   ZorphyWireMode (referenced)
-package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.41):
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.45):
   ZfaBootstrapBuilder (referenced)
   ZfaModule (referenced)
-package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.41):
+package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.45):
   ZfaTypeRegistry (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.41):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.45):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.41):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.45):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.41):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.45):
   Result (referenced)
-package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.41):
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.45):
   ZfaPlatformPort (referenced)
   ZfaPlatformPortRegistry (referenced)
