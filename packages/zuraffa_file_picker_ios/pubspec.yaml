@@ -23,7 +23,7 @@ flutter:
 dependencies:
   flutter:
     sdk: flutter
-  zuraffa_core: ^8.0.0-dev.41
+  zuraffa_core: ^8.0.0-dev.45
   zuraffa_file_picker: ^8.0.0-dev.45
   zuraffa_file_picker_platform_interface: ^8.0.0-dev.45
 

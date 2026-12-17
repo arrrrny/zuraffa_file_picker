@@ -16,7 +16,7 @@ resolution: workspace
 
 dependencies:
   zorphy_annotation: ^3.9.5
-  zuraffa_core: ^8.0.0-dev.41
+  zuraffa_core: ^8.0.0-dev.45
 
 dev_dependencies:
   build_runner: ^2.16.0
