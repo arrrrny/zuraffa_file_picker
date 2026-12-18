@@ -3,7 +3,7 @@ description: >-
   The platform interface contract for zuraffa_file_picker: the
   MethodChannel protocol and the FilePickerPort bridge platform
   implementations conform to.
-version: 8.0.0-dev.49
+version: 8.0.0-dev.51
 homepage: https://zuraffa.com
 
 environment:
