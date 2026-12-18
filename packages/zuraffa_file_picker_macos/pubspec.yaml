@@ -3,7 +3,7 @@ description: >-
   The macOS implementation of zuraffa_file_picker (NSOpenPanel /
   NSSavePanel): pick files, save documents and pick directories via the
   native open and save panels.
-version: 8.0.0-dev.47
+version: 8.0.0-dev.49
 homepage: https://zuraffa.com
 
 environment:
