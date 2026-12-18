@@ -16,8 +16,8 @@ dependencies:
   flutter:
     sdk: flutter
   plugin_platform_interface: ^2.1.8
-  zuraffa_core: ^8.0.0-dev.45
-  zuraffa_file_picker: ^8.0.0-dev.49
+  zuraffa_core: ^8.0.0-dev.51
+  zuraffa_file_picker: ^8.0.0-dev.51
 
 dev_dependencies:
   flutter_lints: ^6.0.0
