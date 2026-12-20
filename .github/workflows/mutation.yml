@@ -1,0 +1,17 @@
+name: mutation
+
+# The shared mutation gate (ZFA019): the changed PR slice, discovered across
+# the federated workspace, graded at the full kill rate.
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@307f82a64a13cbc416cf598f87831ad7ec0a4779
+    with:
+      mode: diff
+      auto-scope: true
+      auto-workspace: true
+      min-kill-rate: 100

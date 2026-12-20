@@ -1,14 +1,14 @@
-import 'package:flutter/services.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart';
 
 /// Maps a raw platform-boundary error onto the kernel's typed
 /// [AppFailure] vocabulary.
 ///
-/// The native side speaks `PlatformException` (Kotlin/Swift throws), and a
-/// missing plugin registration speaks [MissingPluginException]. A raw
-/// exception never crosses this boundary: every branch answers a typed
-/// failure, and unknown codes degrade to [AppFailure.unexpected] carrying
-/// the vendor code for diagnosis.
+/// The platform implementations wrap their native errors in a
+/// [FilePickerPlatformFailure] (the pure-Dart shape the interface defines), so
+/// this boundary never needs Flutter types: a raw exception never crosses it,
+/// every branch answers a typed failure, and unknown codes degrade to
+/// [AppFailure.unexpected] carrying the vendor code for diagnosis.
 ///
 /// The v8 union has no dedicated "unavailable" or "permission denied"
 /// leaf, so the semantic mapping is:
@@ -22,18 +22,10 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 /// | missing plugin / unavailable surface | [AppFailure.unexpected] (code `unavailable`) |
 /// | anything else | [AppFailure.unexpected] (vendor code preserved) |
 AppFailure mapPlatformError(Object error) {
-  if (error is MissingPluginException) {
-    return AppFailure.unexpected(
-      message:
-          'No file picker implementation is registered for this platform: '
-          '${error.message}',
-      code: 'unavailable',
-    );
-  }
-  if (error is PlatformException) {
+  if (error is FilePickerPlatformFailure) {
     final vendorCode = error.code;
     final normalized = vendorCode.toLowerCase();
-    final message = error.message ?? vendorCode;
+    final message = error.message;
 
     if (normalized.contains('permission') || normalized.contains('denied')) {
       return AppFailure.policyDenied(message: message, code: vendorCode);

@@ -1,14 +1,12 @@
-/// zuraffa_file_picker_platform_interface — the MethodChannel protocol
-/// every `zuraffa_file_picker` platform package implements, plus the
-/// [MethodChannelFilePickerAdapter] that bridges the native wire
-/// vocabulary onto the app-facing pure-Dart `FilePickerPort`.
+/// zuraffa_file_picker_platform_interface — the pure-Dart contract every
+/// `zuraffa_file_picker` platform package implements.
 ///
-/// Platform packages typically re-export this barrel and register
-/// `MethodChannelZuraffaFilePicker` as the platform instance from their
-/// `registerWith()`.
+/// The contract (`ZuraffaFilePickerPlatform`) is `zuraffa_core`-only: the
+/// Flutter MethodChannel half lives in each platform implementation package,
+/// so an app that never loads one still resolves this interface. The
+/// `testing.dart` surface carries the reusable conformance subject an OS
+/// implementation runs through `ZfaPlatformConformanceSuite`.
 library;
 
 export 'src/file_picker_platform_interface.dart';
-export 'src/method_channel_file_picker_adapter.dart';
-export 'src/method_channel_zuraffa_file_picker.dart';
-export 'src/platform_failures.dart';
+export 'testing.dart';

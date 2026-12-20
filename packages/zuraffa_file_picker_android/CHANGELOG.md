@@ -1,3 +1,7 @@
+## 8.0.0-dev.51 - 2026-12-20
+
+8.0.0-dev.51: federated family lockstep; kernel and member constraints floored at 8.0.0-dev.51
+
 ## 8.0.0-dev.47 - 2026-12-17
 
 8.0.0-dev.47: zorphy 3.9.6 line alignment
