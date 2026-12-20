@@ -11,6 +11,7 @@ import 'package:test/test.dart';
 const _members = [
   'zuraffa_file_picker',
   'zuraffa_file_picker_platform_interface',
+  'zuraffa_file_picker_method_channel',
   'zuraffa_file_picker_android',
   'zuraffa_file_picker_ios',
   'zuraffa_file_picker_macos',
@@ -314,6 +315,9 @@ void _blueprint() {
       expect(ci, contains('contents: read'));
       expect(ci, contains('zfa proof check'));
       expect(ci, contains('zfa tdd verify --branch'));
+      expect(ci, contains('tool/api_summary.dart --check'));
+      // PR mutation runs once (mutation.yml); ci.yml keeps the push baseline.
+      expect(ci, contains("if: github.event_name == 'push'"));
 
       final mutation = _read(
         File('${_repoRoot.path}/.github/workflows/mutation.yml'),
@@ -331,6 +335,29 @@ void _blueprint() {
       expect(mutation, contains('mode: diff'));
       expect(mutation, contains('auto-scope: true'));
       expect(mutation, contains('auto-workspace: true'));
+      expect(mutation, contains('concurrency:'));
+    });
+
+    test('the OS packages share one MethodChannel client', () {
+      final shared = File(
+        '${_repoRoot.path}/packages/zuraffa_file_picker_method_channel/'
+        'lib/src/method_channel_zuraffa_file_picker.dart',
+      );
+      expect(
+        shared.existsSync(),
+        isTrue,
+        reason: 'the shared channel client is the single protocol source',
+      );
+      for (final os in ['android', 'ios', 'macos']) {
+        expect(
+          File(
+            '${_repoRoot.path}/packages/zuraffa_file_picker_$os/'
+            'lib/src/method_channel_zuraffa_file_picker.dart',
+          ).existsSync(),
+          isFalse,
+          reason: '$os must not fork its own channel client',
+        );
+      }
     });
 
     test('the local gate script exists', () {

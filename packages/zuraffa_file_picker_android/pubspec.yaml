@@ -26,6 +26,7 @@ dependencies:
     sdk: flutter
   zuraffa_core: ^8.0.0-dev.51
   zuraffa_file_picker: ^8.0.0-dev.51
+  zuraffa_file_picker_method_channel: ^8.0.0-dev.51
   zuraffa_file_picker_platform_interface: ^8.0.0-dev.51
 
 dev_dependencies:

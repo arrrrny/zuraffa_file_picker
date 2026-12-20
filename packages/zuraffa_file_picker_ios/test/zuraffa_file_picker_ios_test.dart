@@ -12,9 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 import 'package:zuraffa_file_picker_ios/zuraffa_file_picker_ios.dart';
+import 'package:zuraffa_file_picker_method_channel/zuraffa_file_picker_method_channel.dart';
 import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart';
-
-import 'package:zuraffa_file_picker_ios/src/method_channel_zuraffa_file_picker.dart';
 
 /// The PDF invoice shape of zik_zak's `uploadInvoice`.
 const _pdfInvoiceOptions = FilePickOptions(

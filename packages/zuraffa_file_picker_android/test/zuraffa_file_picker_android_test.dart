@@ -4,9 +4,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 import 'package:zuraffa_file_picker_android/zuraffa_file_picker_android.dart';
+import 'package:zuraffa_file_picker_method_channel/zuraffa_file_picker_method_channel.dart';
 import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart';
-
-import 'package:zuraffa_file_picker_android/src/method_channel_zuraffa_file_picker.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

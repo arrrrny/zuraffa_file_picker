@@ -19,12 +19,19 @@ concurrency:
 jobs:
   federated:
     name: Federated plugin gate
-    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@ba8f16f102faf6d387cc3796a2cd63a01570e3f4 # v1.4.0
+    # 38a59cf provisions Flutter before resolving: this workspace has Flutter
+    # members, and a Dart-only SDK cannot solve them ("Because
+    # zuraffa_file_picker_macos requires the Flutter SDK, version solving
+    # failed"). It is the fix commit; no release past v1.4.0 carries it yet.
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@38a59cf360fe0707c11de4d428e3c3a7c0cc2168 # fix #147
     with:
       test-concurrency: 2
 
   mutation:
-    name: Mutation gate
+    name: Mutation gate (push baseline)
+    # The PR slice runs once, in mutation.yml; this job keeps the master
+    # baseline instead of paying for the sweep twice on every PR.
+    if: github.event_name == 'push'
     uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@307f82a64a13cbc416cf598f87831ad7ec0a4779 # v0.12.2
     with:
       # Tier 2 (federated plugin): the PR slice, discovered across the
@@ -51,8 +58,10 @@ jobs:
           cache: true
       - name: Resolve
         run: dart pub get
-      - name: Manifest contract (federated plugin)
-        run: dart run zuraffa_ci:zci manifest-check --profile federated-plugin
+      - name: API golden (app-facing package)
+        run: dart run tool/api_summary.dart --check
+      - name: API golden (platform interface)
+        run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_platform_interface
       - name: Activate the Zuraffa toolchain
         run: dart pub global activate zuraffa_codegen 8.0.0-dev.51
       - name: Proof check (workspace root)
@@ -65,9 +74,34 @@ jobs:
             echo "::endgroup::"
           done
       - name: TDD evidence for this branch
-        run: >-
-          dart pub global run zuraffa_codegen:zfa tdd verify --branch
-          --base "origin/${{ github.base_ref || 'master' }}"
+        # The audit is per package: run from the repository root it reports
+        # 0/0 (its package prefix is the root, which has no lib/) and passes
+        # no matter what the branch contains. Each member is audited, and the
+        # step fails if none of them audited anything.
+        run: |
+          base="origin/${{ github.base_ref || 'master' }}"
+          audited=0
+          for member in packages/*/; do
+            echo "::group::zfa tdd verify $member"
+            if ! out="$(cd "$member" && dart pub global run zuraffa_codegen:zfa tdd verify --branch --base "$base" --no-tasks)"; then
+              echo "$out"
+              echo "::error::$member lacks test-first evidence"
+              exit 1
+            fi
+            echo "$out"
+            counts="$(printf '%s\n' "$out" | sed -nE 's/.*PASS(_WITH_GAPS)? \(([0-9]+)\/([0-9]+) lib file.*/\2 \3/p' | tail -1)"
+            if [ -z "$counts" ]; then
+              echo "::error::$member: no audited lib-file counts in the zfa tdd verify output"
+              exit 1
+            fi
+            set -- $counts
+            audited=$((audited + $1))
+            echo "::endgroup::"
+          done
+          if [ "$audited" -eq 0 ]; then
+            echo "::error::zfa tdd verify audited 0 lib files across every member - a vacuous pass is not evidence"
+            exit 1
+          fi
 
   coverage:
     name: Coverage (adopted floor)
