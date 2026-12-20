@@ -1,9 +1,9 @@
 name: CI
 
-# Spec 1205 (issue #1) + the v8 federated launch (issue #10): the bar that
-# keeps this unconsumed plugin healthy between releases. Every job is
-# least-privilege, every action is SHA-pinned, and the gates are the same ones
-# the fleet runs locally (scripts/local_ci.sh -> zuraffa_ci).
+# The federated blueprint (ZFA019): one thin, SHA-pinned caller of the shared
+# gates in `arrrrny/zuraffa_ci` and `arrrrny/zuraffa_mutation_gate`, plus the
+# proof and TDD-evidence jobs this family owns. Least privilege, pinned
+# Actions, and the same gates `scripts/local_ci.sh` runs locally.
 on:
   push:
     branches: [master, main]
@@ -17,133 +17,107 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  workspace:
-    name: Workspace gate
+  federated:
+    name: Federated plugin gate
+    # 38a59cf provisions Flutter before resolving: this workspace has Flutter
+    # members, and a Dart-only SDK cannot solve them ("Because
+    # zuraffa_file_picker_macos requires the Flutter SDK, version solving
+    # failed"). It is the fix commit; no release past v1.4.0 carries it yet.
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@38a59cf360fe0707c11de4d428e3c3a7c0cc2168 # fix #147
+    with:
+      test-concurrency: 2
+
+  mutation:
+    name: Mutation gate (push baseline)
+    # The PR slice runs once, in mutation.yml; this job keeps the master
+    # baseline instead of paying for the sweep twice on every PR.
+    if: github.event_name == 'push'
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@307f82a64a13cbc416cf598f87831ad7ec0a4779 # v0.12.2
+    with:
+      # Tier 2 (federated plugin): the PR slice, discovered across the
+      # workspace, at the full kill rate.
+      mode: diff
+      auto-scope: true
+      auto-workspace: true
+      min-kill-rate: 100
+
+  proof:
+    name: Proof + TDD evidence
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      # The workspace contains Flutter members, and pub detects the Flutter
-      # SDK from the `dart` on PATH: install Flutter (which ships Dart), not a
-      # bare Dart SDK, or `dart pub get` cannot resolve `flutter: sdk: flutter`.
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # `zfa tdd verify --branch` audits the branch's commits against its
+          # base, so the full history is required.
+          fetch-depth: 0
+      # The workspace contains Flutter members; pub detects the Flutter SDK
+      # from the `dart` on PATH.
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.9.1
         with:
           channel: stable
           cache: true
       - name: Resolve
         run: dart pub get
-      - name: Format
-        run: dart format --set-exit-if-changed .
-      - name: Analyze (fatal infos)
-        run: dart analyze --fatal-infos
-      - name: Test the pure-Dart facade
-        working-directory: packages/zuraffa_file_picker
-        run: dart test -j 2
-      - name: Manifest
-        run: dart run zuraffa_ci:zci manifest-check --profile ecosystem-dart
-      - name: Coverage (100% floor)
-        working-directory: packages/zuraffa_file_picker
-        run: dart run zuraffa_ci:zci coverage
-      - name: Mutation gate
-        run: dart run zuraffa_mutation_gate:zmutation_gate
-      - name: API golden
+      - name: API golden (app-facing package)
         run: dart run tool/api_summary.dart --check
+      - name: API golden (platform interface)
+        run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_platform_interface
+      - name: Activate the Zuraffa toolchain
+        run: dart pub global activate zuraffa_codegen 8.0.0-dev.51
+      - name: Proof check (workspace root)
+        run: dart pub global run zuraffa_codegen:zfa proof check
+      - name: Proof check (every member)
+        run: |
+          for member in packages/*/; do
+            echo "::group::zfa proof check $member"
+            (cd "$member" && dart pub global run zuraffa_codegen:zfa proof check)
+            echo "::endgroup::"
+          done
+      - name: TDD evidence for this branch
+        # The audit is per package: run from the repository root it reports
+        # 0/0 (its package prefix is the root, which has no lib/) and passes
+        # no matter what the branch contains. Each member is audited, and the
+        # step fails if none of them audited anything.
+        run: |
+          base="origin/${{ github.base_ref || 'master' }}"
+          audited=0
+          for member in packages/*/; do
+            echo "::group::zfa tdd verify $member"
+            if ! out="$(cd "$member" && dart pub global run zuraffa_codegen:zfa tdd verify --branch --base "$base" --no-tasks)"; then
+              echo "$out"
+              echo "::error::$member lacks test-first evidence"
+              exit 1
+            fi
+            echo "$out"
+            counts="$(printf '%s\n' "$out" | sed -nE 's/.*PASS(_WITH_GAPS)? \(([0-9]+)\/([0-9]+) lib file.*/\2 \3/p' | tail -1)"
+            if [ -z "$counts" ]; then
+              echo "::error::$member: no audited lib-file counts in the zfa tdd verify output"
+              exit 1
+            fi
+            set -- $counts
+            audited=$((audited + $1))
+            echo "::endgroup::"
+          done
+          if [ "$audited" -eq 0 ]; then
+            echo "::error::zfa tdd verify audited 0 lib files across every member - a vacuous pass is not evidence"
+            exit 1
+          fi
 
-  flutter:
-    name: ${{ matrix.package }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - package: zuraffa_file_picker_platform_interface
-            dir: packages/zuraffa_file_picker_platform_interface
-          - package: zuraffa_file_picker_android
-            dir: packages/zuraffa_file_picker_android
-          - package: zuraffa_file_picker_ios
-            dir: packages/zuraffa_file_picker_ios
-          - package: zuraffa_file_picker_macos
-            dir: packages/zuraffa_file_picker_macos
-          # The demonstrator app consumes the whole federated family.
-          - package: example
-            dir: packages/zuraffa_file_picker/example
+  coverage:
+    name: Coverage (adopted floor)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ${{ matrix.dir }}
+        working-directory: packages/zuraffa_file_picker
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.9.1
         with:
           channel: stable
           cache: true
       - name: Resolve
-        run: flutter pub get
-      - name: Analyze (fatal infos)
-        run: flutter analyze --fatal-infos
-      - name: Test
-        run: flutter test --concurrency=2
-
-  publish:
-    # Every member must stay packageable: this is a publish milestone, and a
-    # missing file or bad pubspec metadata should fail here, not at release
-    # time (the deleted test.yml ran this per member).
-    name: Publish dry run (${{ matrix.package }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - package: zuraffa_file_picker
-            dir: packages/zuraffa_file_picker
-          - package: zuraffa_file_picker_platform_interface
-            dir: packages/zuraffa_file_picker_platform_interface
-          - package: zuraffa_file_picker_android
-            dir: packages/zuraffa_file_picker_android
-          - package: zuraffa_file_picker_ios
-            dir: packages/zuraffa_file_picker_ios
-          - package: zuraffa_file_picker_macos
-            dir: packages/zuraffa_file_picker_macos
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ${{ matrix.dir }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          channel: stable
-          cache: true
-      - name: Resolve
-        run: flutter pub get
-      - name: Publish dry run
-        run: dart pub publish --dry-run
-
-  native:
-    # The launch proof that each OS implementation actually compiles against
-    # its host toolchain, built through the example app.
-    name: Native build (${{ matrix.target }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: android
-            os: ubuntu-latest
-            command: flutter build apk --debug
-          - target: ios
-            os: macos-latest
-            command: flutter build ios --debug --no-codesign
-          - target: macos
-            os: macos-latest
-            command: flutter build macos --debug
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: packages/zuraffa_file_picker/example
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          channel: stable
-          cache: true
-      - name: Resolve
-        run: flutter pub get
-      - name: Build
-        run: ${{ matrix.command }}
+        run: dart pub get
+      - name: Coverage (floor measured on the Linux runner)
+        run: >-
+          dart run zuraffa_ci:zci coverage
+          --floor-file ../../coverage-floor.txt

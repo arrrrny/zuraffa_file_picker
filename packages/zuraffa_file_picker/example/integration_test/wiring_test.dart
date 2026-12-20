@@ -24,11 +24,6 @@ void main() {
       final service = FilePickerService();
       final port = service.port;
       expect(port, isA<MethodChannelFilePickerAdapter>());
-      expect(
-        ZuraffaFilePickerPlatform.instance,
-        isA<MethodChannelZuraffaFilePicker>(),
-      );
-
       // The pure-Dart fallback did NOT answer: the default platform
       // instance was replaced at plugin registration time.
       expect(

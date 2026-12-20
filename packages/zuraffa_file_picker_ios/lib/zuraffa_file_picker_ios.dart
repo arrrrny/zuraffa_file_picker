@@ -1,4 +1,5 @@
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
+import 'package:zuraffa_file_picker_method_channel/zuraffa_file_picker_method_channel.dart';
 import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart';
 
 /// The iOS entrypoint: registers the MethodChannel implementation with
@@ -12,7 +13,7 @@ class ZuraffaFilePickerIOS {
     // UIDocumentPickerViewController for the document source and
     // PHPickerViewController for the photo-library source — and the port
     // must resolve `media`/`image`/`video` to the photo library whatever
-    // the test host's ambient defaultTargetPlatform is.
+    // the test host's ambient platform is.
     registerFilePickerPlatformPort(
       () => MethodChannelFilePickerAdapter(host: PickerHost.ios),
     );

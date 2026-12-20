@@ -1,9 +1,10 @@
-// Registration suite for the macOS adapter (spec 1205 FR-7: CI runs
+// Registration suite for the Android adapter (spec 1205 FR-7: CI runs
 // analyze + test for every federated member, so the adapter carries its
 // dart-side registration behavior).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
-import 'package:zuraffa_file_picker_macos/zuraffa_file_picker_macos.dart';
+import 'package:zuraffa_file_picker_android/zuraffa_file_picker_android.dart';
+import 'package:zuraffa_file_picker_method_channel/zuraffa_file_picker_method_channel.dart';
 import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart';
 
 void main() {
@@ -15,7 +16,7 @@ void main() {
   });
 
   test('registerWith() binds the MethodChannel platform implementation', () {
-    ZuraffaFilePickerMacOS.registerWith();
+    ZuraffaFilePickerAndroid.registerWith();
 
     expect(
       ZuraffaFilePickerPlatform.instance,
@@ -24,7 +25,7 @@ void main() {
   });
 
   test('registerWith() wires the OS adapter as the default port', () {
-    ZuraffaFilePickerMacOS.registerWith();
+    ZuraffaFilePickerAndroid.registerWith();
 
     expect(FilePickerService().port, isA<MethodChannelFilePickerAdapter>());
   });

@@ -1,28 +1,21 @@
 name: zuraffa_file_picker_platform_interface
 description: >-
-  The platform interface contract for zuraffa_file_picker: the
-  MethodChannel protocol and the FilePickerPort bridge platform
-  implementations conform to.
+  The platform interface contract for zuraffa_file_picker: the pure-Dart
+  FilePickerPort protocol platform implementations conform to.
 version: 8.0.0-dev.51
 homepage: https://zuraffa.com
 
 environment:
   sdk: ^3.11.0
-  flutter: ">=3.41.0"
 
 resolution: workspace
 
 dependencies:
-  flutter:
-    sdk: flutter
-  plugin_platform_interface: ^2.1.8
   zuraffa_core: ^8.0.0-dev.51
-  zuraffa_file_picker: ^8.0.0-dev.51
 
 dev_dependencies:
-  flutter_lints: ^6.0.0
-  flutter_test:
-    sdk: flutter
+  lints: ^6.0.0
+  test: ^1.24.0
 
 topics:
   - file-picker

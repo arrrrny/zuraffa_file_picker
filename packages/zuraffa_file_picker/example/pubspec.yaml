@@ -3,7 +3,7 @@ description: >-
   The zuraffa_file_picker demonstrator: pick files, save documents and
   pick directories through the real OS pickers or the in-memory simulator.
 publish_to: 'none'
-version: 8.0.0-dev.47
+version: 8.0.0-dev.51
 
 environment:
   sdk: ^3.13.3

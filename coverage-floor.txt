@@ -1,0 +1,5 @@
+# Calibrated on the Linux runner (the ubuntu-latest equivalent), 2026-12-20:
+#   zci coverage -> zuraffa_file_picker 176/176 executable lines (100.00%)
+# One entry per OS; a host without its own entry is warned and graded against
+# the Linux measurement instead of whatever it happens to measure.
+linux 100.0

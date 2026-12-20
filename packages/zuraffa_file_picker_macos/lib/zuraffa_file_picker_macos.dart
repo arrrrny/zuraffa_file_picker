@@ -1,4 +1,5 @@
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
+import 'package:zuraffa_file_picker_method_channel/zuraffa_file_picker_method_channel.dart';
 import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart';
 
 /// The macOS entrypoint: registers the MethodChannel implementation with
@@ -8,6 +9,8 @@ import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platf
 class ZuraffaFilePickerMacOS {
   static void registerWith() {
     ZuraffaFilePickerPlatform.instance = MethodChannelZuraffaFilePicker();
-    registerFilePickerPlatformPort(() => MethodChannelFilePickerAdapter());
+    registerFilePickerPlatformPort(
+      () => MethodChannelFilePickerAdapter(host: PickerHost.macos),
+    );
   }
 }

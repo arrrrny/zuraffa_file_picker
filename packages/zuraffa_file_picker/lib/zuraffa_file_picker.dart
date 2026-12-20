@@ -35,5 +35,7 @@ export 'src/domain/file_picker_port.dart';
 export 'src/domain/picker_source_router.dart';
 export 'src/domain/usecases/pick_files_usecase.dart';
 export 'src/data/file_picker/in_memory_file_picker_adapter.dart';
+export 'src/data/file_picker/method_channel_file_picker_adapter.dart';
+export 'src/data/file_picker/platform_failures.dart';
 export 'src/file_picker_module.dart';
 export 'src/file_picker_service.dart';

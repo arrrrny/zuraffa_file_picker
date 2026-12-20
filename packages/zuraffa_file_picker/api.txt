@@ -4,6 +4,7 @@ environment:
 package:zuraffa_file_picker/zuraffa_file_picker.dart:
   filePickerPorts (static getter: ZfaPlatformPortRegistry<FilePickerPort>)
   defaultFilePickerPort (function: FilePickerPort Function())
+  mapPlatformError (function: AppFailure Function(Object))
   registerFilePickerPlatformPort (function: void Function(FilePickerPort Function()))
   $PickedFile (class extends Object, abstract):
     new (constructor: $PickedFile Function())
@@ -77,6 +78,14 @@ package:zuraffa_file_picker/zuraffa_file_picker.dart:
     setNextFailure (method: void Function(AppFailure))
     setNextPickResult (method: void Function(FilePickResult))
     setNextSavePath (method: void Function(String?))
+  MethodChannelFilePickerAdapter (class extends Object implements FilePickerPort):
+    new (constructor: MethodChannelFilePickerAdapter Function({PickerHost host = PickerHost.other, ZuraffaFilePickerPlatform? platform}))
+    host (getter: PickerHost)
+    platform (getter: ZuraffaFilePickerPlatform)
+    dispose (method: Future<void> Function())
+    pickDirectory (method: Future<Result<String?, AppFailure>> Function(ZfaContext, {String? initialDirectory}))
+    pickFiles (method: Future<Result<FilePickResult, AppFailure>> Function(FilePickOptions, ZfaContext))
+    saveFile (method: Future<Result<String?, AppFailure>> Function(FileSaveOptions, ZfaContext))
   PickFilesUseCase (class extends Object):
     new (constructor: PickFilesUseCase Function(FilePickerPort))
     call (method: Future<Result<FilePickResult, AppFailure>> Function(FilePickOptions, ZfaContext))
@@ -190,17 +199,19 @@ package:zorphy_annotation/src/zorphy_field.dart (^3.9.6):
   ZorphyField (referenced)
 package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.9.6):
   ZorphyWireMode (referenced)
-package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.51):
   ZfaBootstrapBuilder (referenced)
   ZfaModule (referenced)
-package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.51):
   ZfaTypeRegistry (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.51):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
   Result (referenced)
-package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.51):
   ZfaPlatformPort (referenced)
   ZfaPlatformPortRegistry (referenced)
+package:zuraffa_file_picker_platform_interface/src/file_picker_platform_interface.dart (^8.0.0-dev.51):
+  ZuraffaFilePickerPlatform (referenced)

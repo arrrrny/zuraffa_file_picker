@@ -1,8 +1,13 @@
-import 'package:flutter/foundation.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
+import 'package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart';
 
-import 'file_picker_platform_interface.dart';
+import '../../domain/entities/enums/picker_host.dart';
+import '../../domain/entities/file_pick_options/file_pick_options.dart';
+import '../../domain/entities/file_pick_result/file_pick_result.dart';
+import '../../domain/entities/file_save_options/file_save_options.dart';
+import '../../domain/entities/picked_file/picked_file.dart';
+import '../../domain/file_picker_port.dart';
+import '../../domain/picker_source_router.dart';
 import 'platform_failures.dart';
 
 /// Bridges the [ZuraffaFilePickerPlatform] native implementation onto
@@ -11,16 +16,16 @@ import 'platform_failures.dart';
 /// in-memory tests:
 ///
 /// ```dart
-/// final port = MethodChannelFilePickerAdapter();
+/// final port = MethodChannelFilePickerAdapter(host: PickerHost.android);
 /// final service = FilePickerService(port: port);
 /// ```
 ///
 /// A dismissed picker (`null` from the platform) becomes an empty
 /// [FilePickResult] — cancellation stays a plain value end to end, never
-/// an [Err]. A `PlatformException` (or a missing plugin) is mapped at this
-/// boundary onto a typed [AppFailure]; a raw exception never crosses it.
-/// A missing or malformed descriptor field degrades to a safe default
-/// (size `0`, mime `null`) instead of crashing the flow.
+/// an [Err]. A typed [FilePickerPlatformFailure] (or any other error) is
+/// mapped at this boundary onto a typed [AppFailure]; a raw exception
+/// never crosses it. A missing or malformed descriptor field degrades to
+/// a safe default (size `0`, mime `null`) instead of crashing the flow.
 class MethodChannelFilePickerAdapter implements FilePickerPort {
   /// The `ZfaPlatformPort` teardown: the adapter owns no resources of its
   /// own (the platform instance is process-wide), so this is a no-op.
@@ -31,16 +36,15 @@ class MethodChannelFilePickerAdapter implements FilePickerPort {
   /// [ZuraffaFilePickerPlatform.instance]).
   final ZuraffaFilePickerPlatform platform;
 
-  /// The host this adapter serves. Defaults to the ambient
-  /// [defaultTargetPlatform]; the iOS package pins [PickerHost.ios]
-  /// explicitly so its routing is testable without the device.
+  /// The host this adapter serves. Each OS package pins its own host so
+  /// routing is testable without the device; the pure-Dart default is
+  /// [PickerHost.other].
   final PickerHost host;
 
   MethodChannelFilePickerAdapter({
     ZuraffaFilePickerPlatform? platform,
-    PickerHost? host,
-  }) : platform = platform ?? ZuraffaFilePickerPlatform.instance,
-       host = host ?? _ambientHost();
+    this.host = PickerHost.other,
+  }) : platform = platform ?? ZuraffaFilePickerPlatform.instance;
 
   @override
   Future<Result<FilePickResult, AppFailure>> pickFiles(
@@ -122,20 +126,6 @@ class MethodChannelFilePickerAdapter implements FilePickerPort {
         size: _toInt(descriptor[FilePickerWire.size]),
         mimeType: descriptor[FilePickerWire.mimeType]?.toString(),
       );
-
-  /// The ambient `defaultTargetPlatform` mapped onto [PickerHost].
-  static PickerHost _ambientHost() {
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.iOS:
-        return PickerHost.ios;
-      case TargetPlatform.android:
-        return PickerHost.android;
-      case TargetPlatform.macOS:
-        return PickerHost.macos;
-      default:
-        return PickerHost.other;
-    }
-  }
 
   static int _toInt(Object? value) {
     if (value is int) return value;

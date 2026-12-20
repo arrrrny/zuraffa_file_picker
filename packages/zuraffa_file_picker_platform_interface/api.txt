@@ -1,0 +1,71 @@
+environment:
+  sdk: ^3.11.0
+package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart:
+  DefaultZuraffaFilePickerPlatform (class extends ZuraffaFilePickerPlatform):
+    new (constructor: DefaultZuraffaFilePickerPlatform Function())
+    pickDirectory (method: Future<String?> Function(String?))
+    pickFiles (method: Future<List<Map<Object?, Object?>>?> Function(Map<Object?, Object?>))
+    saveFile (method: Future<String?> Function(Map<Object?, Object?>))
+  FilePickerPlatformConformanceSubject (class extends Object implements ZfaPlatformConformanceSubject):
+    new (constructor: FilePickerPlatformConformanceSubject Function({required ZfaPlatformPort? Function() boundPort, required Future<Result<Object?, AppFailure>> Function(ZfaContext) invoke, required int Function() liveResourceCount, required ZfaModule module, required String name, required Map<Object, String> platformErrors, required void Function() register}))
+    liveResourceCount (getter: int)
+    module (getter: ZfaModule)
+    name (getter: String)
+    platformErrors (getter: Map<Object, String>)
+    cancelledContext (method: ZfaContext Function())
+    invoke (method: Future<Result<Object?, AppFailure>> Function(ZfaContext))
+    liveContext (method: ZfaContext Function())
+    registerWith (method: ZfaPlatformPort? Function())
+  FilePickerPlatformFailure (class extends Object implements Exception, final):
+    new (const constructor: FilePickerPlatformFailure Function({Object? cause, required String code, required String message}))
+    cause (getter: Object?)
+    code (getter: String)
+    message (getter: String)
+    toString (method: String Function())
+  FilePickerWire (class extends Object, abstract, final):
+    allowedExtensions (static const getter: String = 'allowedExtensions')
+    bytes (static const getter: String = 'bytes')
+    fileName (static const getter: String = 'fileName')
+    initialDirectory (static const getter: String = 'initialDirectory')
+    mimeType (static const getter: String = 'mimeType')
+    multiple (static const getter: String = 'multiple')
+    name (static const getter: String = 'name')
+    path (static const getter: String = 'path')
+    pickDirectory (static const getter: String = 'pickDirectory')
+    pickFiles (static const getter: String = 'pickFiles')
+    saveFile (static const getter: String = 'saveFile')
+    size (static const getter: String = 'size')
+    source (static const getter: String = 'source')
+    type (static const getter: String = 'type')
+  ZuraffaFilePickerPlatform (class extends Object implements ZfaPlatformPort, abstract):
+    instance (static getter: ZuraffaFilePickerPlatform)
+    instance= (static setter: ZuraffaFilePickerPlatform)
+    verifyToken (static method: void Function(Object?))
+    new (constructor: ZuraffaFilePickerPlatform Function())
+    dispose (method: Future<void> Function())
+    pickDirectory (method: Future<String?> Function(String?))
+    pickFiles (method: Future<List<Map<Object?, Object?>>?> Function(Map<Object?, Object?>))
+    saveFile (method: Future<String?> Function(Map<Object?, Object?>))
+package:zuraffa_file_picker_platform_interface/testing.dart:
+  FilePickerPlatformConformanceSubject (see above)
+dart:async:
+  Future (referenced)
+dart:core:
+  Exception (referenced)
+  List (referenced)
+  Map (referenced)
+  Object (referenced)
+  String (referenced)
+  int (referenced)
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.51):
+  ZfaModule (referenced)
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.51):
+  ZfaContext (referenced)
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
+  AppFailure (referenced)
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
+  Result (referenced)
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.51):
+  ZfaPlatformPort (referenced)
+package:zuraffa_core/src/testing/platform_conformance_suite.dart (^8.0.0-dev.51):
+  ZfaPlatformConformanceSubject (referenced)
