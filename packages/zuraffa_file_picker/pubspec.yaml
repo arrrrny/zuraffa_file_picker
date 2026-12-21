@@ -9,15 +9,12 @@ homepage: https://zuraffa.com
 environment:
   sdk: ^3.11.0
   flutter: ">=3.41.0"
-  # The federated endorsement below names Flutter plugins, so the plugin
-  # metadata needs a Flutter floor; it matches the family's constraint.
-  flutter: ">=3.41.0"
 
 resolution: workspace
 
 dependencies:
-  zorphy_annotation: ^3.9.6
-  zuraffa_core: ^8.0.0-dev.51
+  zorphy_annotation: ^3.10.2
+  zuraffa_core: ^8.0.0-dev.58
   zuraffa_file_picker_platform_interface: ^8.0.0-dev.58
 
 dev_dependencies:
