@@ -3,7 +3,7 @@ description: >-
   The zuraffa_file_picker demonstrator: pick files, save documents and
   pick directories through the real OS pickers or the in-memory simulator.
 publish_to: 'none'
-version: 8.0.0-dev.51
+version: 8.0.0-dev.58
 
 environment:
   sdk: ^3.13.3
@@ -22,11 +22,11 @@ dependencies:
   zuraffa_core: ^8.0.0-dev.51
 
   # The federated plugin under test (app-facing + platform siblings).
-  zuraffa_file_picker: ^8.0.0-dev.51
-  zuraffa_file_picker_platform_interface: ^8.0.0-dev.51
-  zuraffa_file_picker_android: ^8.0.0-dev.51
-  zuraffa_file_picker_ios: ^8.0.0-dev.51
-  zuraffa_file_picker_macos: ^8.0.0-dev.51
+  zuraffa_file_picker: ^8.0.0-dev.58
+  zuraffa_file_picker_platform_interface: ^8.0.0-dev.58
+  zuraffa_file_picker_android: ^8.0.0-dev.58
+  zuraffa_file_picker_ios: ^8.0.0-dev.58
+  zuraffa_file_picker_macos: ^8.0.0-dev.58
 
 # Resolve the federated siblings to this checkout (the Flutter federated
 # plugin example pattern) while the published artifacts use hosted deps.
@@ -42,9 +42,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-# Fleet dev policy: xml pinned to the latest release; sibling fleet
-# checkouts resolve not-yet-published constraints locally.
-# dependency_overrides are stripped on publish.
 
 # dependency_overrides are stripped on publish; xml is pinned once at the
 # workspace root (../..), and a second override here is a workspace conflict.
+
+# Fleet dev policy: xml pinned to the latest release; sibling fleet
+# checkouts resolve not-yet-published constraints locally.
+# dependency_overrides are stripped on publish.
+# dependency_overrides live once at the workspace root.

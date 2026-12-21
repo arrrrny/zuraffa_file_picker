@@ -3,7 +3,7 @@ description: >-
   The shared Flutter-side MethodChannel client for the zuraffa_file_picker
   federated OS implementations: the wire protocol and typed error mapping
   between the pure-Dart platform interface and the native plugins.
-version: 8.0.0-dev.51
+version: 8.0.0-dev.58
 homepage: https://zuraffa.com
 
 environment:
@@ -15,7 +15,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  zuraffa_file_picker_platform_interface: ^8.0.0-dev.51
+  zuraffa_file_picker_platform_interface: ^8.0.0-dev.58
 
 dev_dependencies:
   flutter_test:
