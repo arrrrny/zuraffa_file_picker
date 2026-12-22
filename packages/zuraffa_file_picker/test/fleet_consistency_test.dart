@@ -333,9 +333,18 @@ void _blueprint() {
         ),
       );
       expect(mutation, contains('mode: diff'));
-      expect(mutation, contains('auto-scope: true'));
-      expect(mutation, contains('auto-workspace: true'));
+      // The curated launch scope, not --auto-scope: the auto manifest of a
+      // federated workspace carries ONE root test command, and the root
+      // suite does not run its members' tests (every member mutant would
+      // survive; the root has no test/ directory at all).
+      expect(mutation, contains('auto-scope: false'));
+      expect(mutation, contains('min-kill-rate: 100'));
       expect(mutation, contains('concurrency:'));
+      expect(
+        File('${_repoRoot.path}/mutation-scope.xml').readAsStringSync(),
+        contains('picker_source_router.dart'),
+        reason: 'the curated scope names the launch mutation target',
+      );
     });
 
     test('the OS packages share one MethodChannel client', () {

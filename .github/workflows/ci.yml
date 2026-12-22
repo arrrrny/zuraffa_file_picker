@@ -34,11 +34,15 @@ jobs:
     if: github.event_name == 'push'
     uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@307f82a64a13cbc416cf598f87831ad7ec0a4779 # v0.12.2
     with:
-      # Tier 2 (federated plugin): the PR slice, discovered across the
-      # workspace, at the full kill rate.
+      # Tier 2 (federated plugin): the PR slice at the full kill rate.
+      #
+      # The curated `mutation-scope.xml` is the launch scope: one pure-Dart
+      # domain file with its deterministic mirror test. --auto-scope is not
+      # usable from a federated workspace root: the manifest it emits carries
+      # ONE root test command, and a root suite does not run its members'
+      # tests, so every member mutant survives.
       mode: diff
-      auto-scope: true
-      auto-workspace: true
+      auto-scope: false
       min-kill-rate: 100
 
   proof:
@@ -78,8 +82,23 @@ jobs:
         # 0/0 (its package prefix is the root, which has no lib/) and passes
         # no matter what the branch contains. Each member is audited, and the
         # step fails if none of them audited anything.
+        #
+        # A branch audit only has a subject where a branch exists. On a push
+        # the base is the previous tip, and a push that touches no lib/ file
+        # has nothing to prove -- `origin/master` IS the pushed commit, so it
+        # audited 0 files and reddened master. A pull request is audited
+        # against its base branch, and the vacuous-pass guard applies only
+        # when the diff really changed lib/ behaviour.
         run: |
-          base="origin/${{ github.base_ref || 'master' }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="origin/${{ github.base_ref || 'master' }}"
+          else
+            base="HEAD^"
+          fi
+          if ! git diff --name-only "$base" HEAD | grep -qE '(^|/)lib/'; then
+            echo "no lib/ change in $base..HEAD - TDD evidence is not owed"
+            exit 0
+          fi
           audited=0
           for member in packages/*/; do
             echo "::group::zfa tdd verify $member"
