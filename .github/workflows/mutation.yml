@@ -1,8 +1,8 @@
 name: mutation
 
-# The shared mutation gate (ZFA019): the changed PR slice, discovered across
-# the federated workspace, graded at the full kill rate. This is the PR run;
-# ci.yml keeps the push baseline.
+# The shared mutation gate (ZFA019): the changed PR slice, swept from the
+# curated `mutation-scope.xml`, graded at the full kill rate. This is the PR
+# run; ci.yml keeps the push baseline.
 on: [pull_request]
 
 permissions:
@@ -16,7 +16,11 @@ jobs:
   mutation:
     uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@307f82a64a13cbc416cf598f87831ad7ec0a4779
     with:
+      # The curated `mutation-scope.xml` is the launch scope: one pure-Dart
+      # domain file with its deterministic mirror test. --auto-scope is not
+      # usable from a federated workspace root: the manifest it emits carries
+      # ONE root test command, and a root suite does not run its members'
+      # tests, so every member mutant survives.
       mode: diff
-      auto-scope: true
-      auto-workspace: true
+      auto-scope: false
       min-kill-rate: 100
