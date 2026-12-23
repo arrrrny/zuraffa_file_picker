@@ -89,6 +89,13 @@ jobs:
         # audited 0 files and reddened master. A pull request is audited
         # against its base branch, and the vacuous-pass guard applies only
         # when the diff really changed lib/ behaviour.
+        #
+        # Generated sources are not behaviour: a Zorphy regeneration touches
+        # `lib/**/*.zorphy.dart` only, `zfa tdd verify` audits 0 of them, and
+        # the vacuous-pass guard then reddened master after the fleet's
+        # "regenerate Zorphy parts" commit. `scripts/changed-lib-files.sh`
+        # (covered by test/changed_lib_files_test.dart) filters generated
+        # files before deciding the diff owes TDD evidence.
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             base="origin/${{ github.base_ref || 'master' }}"
@@ -96,12 +103,12 @@ jobs:
             base="${{ github.event.before }}"
             git rev-parse --verify --quiet "$base^{commit}" >/dev/null || base="HEAD^"
           fi
-          if ! changed="$(git diff --name-only "$base" HEAD)"; then
+          if ! lib="$(scripts/changed-lib-files.sh "$base" HEAD)"; then
             echo "::error::cannot diff $base..HEAD"
             exit 1
           fi
-          if ! printf '%s\n' "$changed" | grep -qE '(^|/)lib/'; then
-            echo "no lib/ change in $base..HEAD - TDD evidence is not owed"
+          if [ -z "$lib" ]; then
+            echo "no lib/ behaviour change in $base..HEAD - TDD evidence is not owed"
             exit 0
           fi
           audited=0
