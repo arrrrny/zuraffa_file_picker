@@ -3,7 +3,7 @@ description: >-
   Typed file picking for the Zuraffa ecosystem: a pure-Dart
   FilePickerPort (pick, save, pick directory) with an in-memory default
   adapter and federated platform adapters.
-version: 8.0.0-dev.61
+version: 8.0.0-dev.63
 homepage: https://zuraffa.com
 
 environment:
@@ -15,7 +15,7 @@ resolution: workspace
 dependencies:
   zorphy_annotation: ^3.11.2
   zuraffa_core: ^8.0.0-dev.58
-  zuraffa_file_picker_platform_interface: ^8.0.0-dev.61
+  zuraffa_file_picker_platform_interface: ^8.0.0-dev.63
 
 dev_dependencies:
   build_runner: ^2.16.0

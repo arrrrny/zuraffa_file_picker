@@ -3,7 +3,7 @@ description: >-
   The Android implementation of zuraffa_file_picker (Storage Access
   Framework): pick files, save documents and pick directories via the
   system document picker.
-version: 8.0.0-dev.61
+version: 8.0.0-dev.63
 homepage: https://zuraffa.com
 
 environment:
@@ -25,9 +25,9 @@ dependencies:
   flutter:
     sdk: flutter
   zuraffa_core: ^8.0.0-dev.51
-  zuraffa_file_picker: ^8.0.0-dev.61
-  zuraffa_file_picker_method_channel: ^8.0.0-dev.61
-  zuraffa_file_picker_platform_interface: ^8.0.0-dev.61
+  zuraffa_file_picker: ^8.0.0-dev.63
+  zuraffa_file_picker_method_channel: ^8.0.0-dev.63
+  zuraffa_file_picker_platform_interface: ^8.0.0-dev.63
 
 dev_dependencies:
   flutter_test:

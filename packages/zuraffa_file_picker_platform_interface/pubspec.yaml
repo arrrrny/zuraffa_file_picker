@@ -2,7 +2,7 @@ name: zuraffa_file_picker_platform_interface
 description: >-
   The platform interface contract for zuraffa_file_picker: the pure-Dart
   FilePickerPort protocol platform implementations conform to.
-version: 8.0.0-dev.61
+version: 8.0.0-dev.63
 homepage: https://zuraffa.com
 
 environment:
