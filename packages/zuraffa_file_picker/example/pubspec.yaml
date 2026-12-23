@@ -3,7 +3,7 @@ description: >-
   The zuraffa_file_picker demonstrator: pick files, save documents and
   pick directories through the real OS pickers or the in-memory simulator.
 publish_to: 'none'
-version: 8.0.0-dev.60
+version: 8.0.0-dev.61
 
 environment:
   sdk: ^3.13.3
@@ -22,11 +22,11 @@ dependencies:
   zuraffa_core: ^8.0.0-dev.51
 
   # The federated plugin under test (app-facing + platform siblings).
-  zuraffa_file_picker: ^8.0.0-dev.60
-  zuraffa_file_picker_platform_interface: ^8.0.0-dev.60
-  zuraffa_file_picker_android: ^8.0.0-dev.60
-  zuraffa_file_picker_ios: ^8.0.0-dev.60
-  zuraffa_file_picker_macos: ^8.0.0-dev.60
+  zuraffa_file_picker: ^8.0.0-dev.61
+  zuraffa_file_picker_platform_interface: ^8.0.0-dev.61
+  zuraffa_file_picker_android: ^8.0.0-dev.61
+  zuraffa_file_picker_ios: ^8.0.0-dev.61
+  zuraffa_file_picker_macos: ^8.0.0-dev.61
 
 # Resolve the federated siblings to this checkout (the Flutter federated
 # plugin example pattern) while the published artifacts use hosted deps.
