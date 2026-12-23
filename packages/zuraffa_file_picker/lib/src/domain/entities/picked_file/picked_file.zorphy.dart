@@ -734,7 +734,11 @@ abstract final class PickedFileFields {
 
 /// The reflection-free descriptor for [PickedFile] (issue #251).
 final class _PickedFileDescriptor
-    implements ZorphySingleKeyDescriptor<PickedFile> {
+    implements
+        ZorphySingleKeyDescriptor<PickedFile>,
+        ZorphyPatchWireDecodable<PickedFile>,
+        ZorphyKeyMapDigestible<PickedFile>,
+        ZorphySingleKeyDigestible<PickedFile> {
   const _PickedFileDescriptor._();
 
   String get typeName {
@@ -785,6 +789,13 @@ final class _PickedFileDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'path', 'expected String');
+    }
+    return _keySegment('path', key);
   }
 
   Object? keyComponent(PickedFile entity, String field) {
@@ -863,6 +874,31 @@ final class _PickedFileDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return PickedFile.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<PickedFile>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return PickedFilePatch.fromWire(
+      raw,
+    ).fold<ZorphyBoundaryResult<ZorphyPatch<PickedFile>>>(
+      (value) => BoundaryOk<ZorphyPatch<PickedFile>>(value),
+      (error) => BoundaryErr<ZorphyPatch<PickedFile>>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('path', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(PickedFile entity) {
