@@ -41,7 +41,7 @@ platform adapters. Built on the
 
 ```yaml
 dependencies:
-  zuraffa_file_picker: ^8.0.0-dev.58
+  zuraffa_file_picker: ^8.0.0-dev.60
   # Register the federated adapter for each platform you ship (these give
   # the real OS picker; omit them and the in-memory simulator answers).
   zuraffa_file_picker_android: ^8.0.0-dev.58
