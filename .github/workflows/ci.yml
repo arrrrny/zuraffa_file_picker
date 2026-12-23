@@ -93,9 +93,14 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             base="origin/${{ github.base_ref || 'master' }}"
           else
-            base="HEAD^"
+            base="${{ github.event.before }}"
+            git rev-parse --verify --quiet "$base^{commit}" >/dev/null || base="HEAD^"
           fi
-          if ! git diff --name-only "$base" HEAD | grep -qE '(^|/)lib/'; then
+          if ! changed="$(git diff --name-only "$base" HEAD)"; then
+            echo "::error::cannot diff $base..HEAD"
+            exit 1
+          fi
+          if ! printf '%s\n' "$changed" | grep -qE '(^|/)lib/'; then
             echo "no lib/ change in $base..HEAD - TDD evidence is not owed"
             exit 0
           fi

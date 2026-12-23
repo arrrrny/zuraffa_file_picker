@@ -1,8 +1,8 @@
 name: mutation
 
-# The shared mutation gate (ZFA019): the changed PR slice, discovered across
-# the federated workspace, graded at the full kill rate. This is the PR run;
-# ci.yml keeps the push baseline.
+# The shared mutation gate (ZFA019): the changed PR slice, swept from the
+# curated `mutation-scope.xml`, graded at the full kill rate. This is the PR
+# run; ci.yml keeps the push baseline.
 on: [pull_request]
 
 permissions:
