@@ -43,17 +43,3 @@ flutter:
   uses-material-design: true
 
 
-# dependency_overrides are stripped on publish; xml is pinned once at the
-# workspace root (../..), and a second override here is a workspace conflict.
-
-# dependency_overrides live once at the workspace root.
-
-# Fleet dev policy: xml pinned to the latest release; sibling fleet
-# checkouts resolve not-yet-published constraints locally.
-# dependency_overrides are stripped on publish.
-# dependency_overrides live once at the workspace root.
-
-# Fleet dev policy: xml pinned to the latest release; sibling fleet
-# checkouts resolve not-yet-published constraints locally.
-# dependency_overrides are stripped on publish.
-dependency_overrides:
