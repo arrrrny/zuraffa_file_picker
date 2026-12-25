@@ -17,5 +17,5 @@ dart:core:
   String (referenced)
 package:flutter/src/services/platform_channel.dart ({sdk: flutter}):
   MethodChannel (referenced)
-package:zuraffa_file_picker_platform_interface/src/file_picker_platform_interface.dart (^8.0.0-dev.63):
+package:zuraffa_file_picker_platform_interface/src/file_picker_platform_interface.dart (^8.0.0-dev.66):
   ZuraffaFilePickerPlatform (referenced)
