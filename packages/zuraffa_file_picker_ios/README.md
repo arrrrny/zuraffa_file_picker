@@ -27,7 +27,7 @@ startup:
 ```yaml
 dependencies:
   zuraffa_file_picker: ^7.3.2
-  zuraffa_file_picker_ios: ^7.3.2
+  zuraffa_file_picker_ios: ^8.0.0-dev.66
 ```
 
 Requires iOS 14+ (UniformTypeIdentifiers, PHPicker). No permission

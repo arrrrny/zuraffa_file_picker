@@ -13,7 +13,7 @@ startup:
 ```yaml
 dependencies:
   zuraffa_file_picker: ^0.1.0
-  zuraffa_file_picker_android: ^0.1.0
+  zuraffa_file_picker_android: ^8.0.0-dev.66
 ```
 
 Picked documents are copied into the app cache so the returned

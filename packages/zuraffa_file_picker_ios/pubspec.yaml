@@ -3,7 +3,7 @@ description: >-
   The iOS implementation of zuraffa_file_picker
   (UIDocumentPickerViewController): pick files, export documents and
   pick directories via the system document picker.
-version: 8.0.0-dev.63
+version: 8.0.0-dev.66
 homepage: https://zuraffa.com
 
 environment:
@@ -24,9 +24,9 @@ dependencies:
   flutter:
     sdk: flutter
   zuraffa_core: ^8.0.0-dev.51
-  zuraffa_file_picker: ^8.0.0-dev.63
-  zuraffa_file_picker_method_channel: ^8.0.0-dev.63
-  zuraffa_file_picker_platform_interface: ^8.0.0-dev.63
+  zuraffa_file_picker: ^8.0.0-dev.66
+  zuraffa_file_picker_method_channel: ^8.0.0-dev.66
+  zuraffa_file_picker_platform_interface: ^8.0.0-dev.66
 
 dev_dependencies:
   flutter_test:
