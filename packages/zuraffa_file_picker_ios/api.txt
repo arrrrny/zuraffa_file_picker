@@ -1,0 +1,9 @@
+environment:
+  flutter: >=3.41.0
+  sdk: ^3.11.0
+package:zuraffa_file_picker_ios/zuraffa_file_picker_ios.dart:
+  ZuraffaFilePickerIOS (class extends Object):
+    registerWith (static method: void Function())
+    new (constructor: ZuraffaFilePickerIOS Function())
+dart:core:
+  Object (referenced)
