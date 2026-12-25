@@ -66,6 +66,14 @@ jobs:
         run: dart run tool/api_summary.dart --check
       - name: API golden (platform interface)
         run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_platform_interface
+      - name: API golden (android platform)
+        run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_android
+      - name: API golden (ios platform)
+        run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_ios
+      - name: API golden (macos platform)
+        run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_macos
+      - name: API golden (method channel platform)
+        run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_method_channel
       - name: Activate the Zuraffa toolchain
         run: dart pub global activate zuraffa_codegen 8.0.0-dev.51
       - name: Proof check (workspace root)
