@@ -160,3 +160,14 @@ jobs:
         run: >-
           dart run zuraffa_ci:zci coverage
           --floor-file ../../coverage-floor.txt
+
+  shell-tests:
+    name: zci_engine hermetic tests
+    # Hermetic suite for scripts/zci_engine.sh (fixes for the PR #33 review):
+    # a fake `dart` stub covers the whole guard matrix with no toolchain, so
+    # the job needs nothing but bash.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Hermetic zci_engine tests
+        run: bash test/zci_engine_test.sh

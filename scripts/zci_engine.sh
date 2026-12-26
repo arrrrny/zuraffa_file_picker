@@ -33,6 +33,9 @@ zci_engine_activated() {
 }
 
 # The lower bound of a constraint: ^1.2.3 / >=1.2.3 / ~>1.2.3 / 1.2.3 -> 1.2.3.
+# An exclusive lower bound >1.2.3 maps to the inclusive floor 1.2.3: the
+# probe is the real arbiter and this floor only judges probe-less engines,
+# where one patch off is the documented safe side of the tradeoff.
 # Fails when the pin has no lower bound to read (an upper bound, or a typo):
 # awk would coerce that text to 0.0.0, which every engine satisfies.
 zci_engine_floor() {
@@ -45,20 +48,46 @@ zci_engine_floor() {
   esac
 }
 
-# version_ge A B: A is at least B on the release core; a pre-release sorts
-# below its release (1.0.0-dev.4 < 1.0.0), as pub does.
+# version_ge A B: A is at least B. The release core compares numerically, a
+# pre-release sorts below its release (1.0.0-dev.4 < 1.0.0), and two
+# pre-releases with equal cores compare by SemVer precedence (1.0.0-dev.1 <
+# 1.0.0-dev.2, alpha < alpha.1 < alpha.beta < beta, numeric identifiers below
+# alphanumeric ones); build metadata is ignored. "as pub does".
 zci_engine_version_ge() {
   awk -v a="$1" -v b="$2" 'BEGIN {
-    pre_a = (index(a, "-") > 0); pre_b = (index(b, "-") > 0)
-    sub(/[-+].*$/, "", a); sub(/[-+].*$/, "", b)
-    split(a, A, "."); split(b, B, ".")
+    va = a; vb = b
+    sub(/\+.*/, "", va); sub(/\+.*/, "", vb)   # build metadata is ignored
+    pre_a = (index(va, "-") > 0); pre_b = (index(vb, "-") > 0)
+    ca = va; cb = vb
+    if (pre_a) sub(/-.*/, "", ca); if (pre_b) sub(/-.*/, "", cb)
+    split(ca, A, "."); split(cb, B, ".")
     for (i = 1; i <= 3; i++) {
       x = (i in A) ? A[i] + 0 : 0
       y = (i in B) ? B[i] + 0 : 0
       if (x > y) exit 0
       if (x < y) exit 1
     }
-    if (pre_a && !pre_b) exit 1
+    if (pre_a != pre_b) exit (pre_a ? 1 : 0)   # pre-release < release
+    if (!pre_a) exit 0                        # both releases, equal cores
+    # Both pre-releases with equal cores: compare the dot identifiers
+    # (SemVer 11). Numeric identifiers compare numerically and rank below
+    # alphanumeric ones; alphanumeric ones compare lexically; once the shared
+    # prefix is equal a larger field list wins.
+    na = split(substr(va, index(va, "-") + 1), PA, ".")
+    nb = split(substr(vb, index(vb, "-") + 1), PB, ".")
+    for (i = 1; i <= (na > nb ? na : nb); i++) {
+      x = (i <= na) ? PA[i] : ""
+      y = (i <= nb) ? PB[i] : ""
+      if (x == y) continue
+      if (x == "") exit 1                    # a ran out: fewer fields, a < b
+      if (y == "") exit 0                    # b ran out: a > b
+      xn = (x ~ /^[0-9]+$/); yn = (y ~ /^[0-9]+$/)
+      if (xn && yn) { if (x + 0 > y + 0) exit 0; exit 1 }
+      if (xn) exit 1                         # numeric < alphanumeric
+      if (yn) exit 0
+      if (x > y) exit 0                      # lexical (ASCII) for identifiers
+      exit 1
+    }
     exit 0
   }'
 }
