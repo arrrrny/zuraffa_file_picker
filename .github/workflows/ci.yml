@@ -62,18 +62,20 @@ jobs:
           cache: true
       - name: Resolve
         run: dart pub get
-      - name: API golden (app-facing package)
-        run: dart run tool/api_summary.dart --check
-      - name: API golden (platform interface)
-        run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_platform_interface
-      - name: API golden (android platform)
-        run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_android
-      - name: API golden (ios platform)
-        run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_ios
-      - name: API golden (macos platform)
-        run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_macos
-      - name: API golden (method channel platform)
-        run: dart run tool/api_summary.dart --check packages/zuraffa_file_picker_method_channel
+      # API goldens: one step, one cold compile, then the per-package checks.
+      # Budget 60 min = the 3600s floor (issue #29): the cold compile of
+      # tool/api_summary.dart over the 99-dependency workspace plus the
+      # per-package checks must not be capped at 600s under host load.
+      - name: API goldens (root + every platform package)
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          echo "=== root (app-facing package) ==="
+          dart run tool/api_summary.dart --check
+          for pkg in packages/zuraffa_file_picker_platform_interface packages/zuraffa_file_picker_android packages/zuraffa_file_picker_ios packages/zuraffa_file_picker_macos packages/zuraffa_file_picker_method_channel; do
+            echo "=== $pkg ==="
+            dart run tool/api_summary.dart --check "$pkg"
+          done
       - name: Activate the Zuraffa toolchain
         run: dart pub global activate zuraffa_codegen 8.0.0-dev.51
       - name: Proof check (workspace root)
