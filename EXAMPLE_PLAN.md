@@ -123,16 +123,16 @@ cd ../../zuraffa_file_picker_macos/example && flutter pub get && flutter test --
 
 | ID | Package / Barrel | Feature Area | Public Surface | Core Assertions | Status |
 | -- | ---------------- | ------------ | -------------- | --------------- | ------ |
-| REQ-01 | `zuraffa_file_picker` / `zuraffa_file_picker.dart` | Domain Types & `PickedFile` Archetype | `FileType`, `FilePickOptions`, `FilePickResult`, `FileSaveOptions`, `PickedFile` | Wire round-trip, `copyWith`, equality, all `FileType` values | PENDING |
-| REQ-02 | `zuraffa_file_picker` / `zuraffa_file_picker.dart` | Picker Source Routing | `PickerHost`, `PickerSource`, `PickerSourceRouter` | Host x file-type matrix routes correctly to document vs photo library | PENDING |
-| REQ-03 | `zuraffa_file_picker` / `zuraffa_file_picker.dart` | Port, Use Case, Registry & Service | `FilePickerPort`, `PickFilesUseCase`, `FilePickerService`, `filePickerPorts`, `registerFilePickerPlatformPort`, `defaultFilePickerPort` | Pick/save/directory/cancel flows, registry override & reset | PENDING |
-| REQ-04 | `zuraffa_file_picker` / `zuraffa_file_picker.dart` | Module Composition & Lifecycle | `FilePickerModule` | Start/stop lifecycle, constructor-injected port override | PENDING |
-| REQ-05 | `zuraffa_file_picker` / `zuraffa_file_picker.dart` | Data Adapters & Error Mapping | `InMemoryFilePickerAdapter`, `MethodChannelFilePickerAdapter`, `mapPlatformError` | Staged outcomes, `missing_allowed_extensions`, `mapPlatformError` code mapping | PENDING |
-| REQ-06 | `zuraffa_file_picker_platform_interface` / `zuraffa_file_picker_platform_interface.dart` | Platform Contract & Wire Codec | `FilePickerWire`, `ZuraffaFilePickerPlatform`, `DefaultZuraffaFilePickerPlatform`, `FilePickerPlatformFailure` | Default-safe behavior, wire encode/decode, failure mapping | PENDING |
-| REQ-07 | `zuraffa_file_picker_platform_interface` / `testing.dart` | Platform Conformance Suite | `FilePickerPlatformConformanceSubject` | Exported from both `testing.dart` and main barrel; validates fake subject | PENDING |
-| REQ-08 | `zuraffa_file_picker_method_channel` / `zuraffa_file_picker_method_channel.dart` | Shared MethodChannel Client Offline | `MethodChannelZuraffaFilePicker` | Pick/save/directory/cancel & `PlatformException` mapping via fake messenger | PENDING |
-| REQ-09 | `zuraffa_file_picker_android`, `_ios`, `_macos` | Endorsed Platform Siblings Offline | `ZuraffaFilePickerAndroid`, `ZuraffaFilePickerIOS`, `ZuraffaFilePickerMacOS` | `registerWith()` registration + fake channel round-trip | PENDING |
-| REQ-10 | `zuraffa_file_picker` / `example/` | Pub.dev Hygiene & Full-Flow Verification | `packages/zuraffa_file_picker/example` | Aligned `zuraffa_core`, updated README/version drift, `flutter test --concurrency=2` | PENDING |
+| REQ-01 | `zuraffa_file_picker` / `zuraffa_file_picker.dart` | Domain Types & `PickedFile` Archetype | `FileType`, `FilePickOptions`, `FilePickResult`, `FileSaveOptions`, `PickedFile` | Wire round-trip, `copyWith`, equality, all `FileType` values | PASS |
+| REQ-02 | `zuraffa_file_picker` / `zuraffa_file_picker.dart` | Picker Source Routing | `PickerHost`, `PickerSource`, `PickerSourceRouter` | Host x file-type matrix routes correctly to document vs photo library | PASS |
+| REQ-03 | `zuraffa_file_picker` / `zuraffa_file_picker.dart` | Port, Use Case, Registry & Service | `FilePickerPort`, `PickFilesUseCase`, `FilePickerService`, `filePickerPorts`, `registerFilePickerPlatformPort`, `defaultFilePickerPort` | Pick/save/directory/cancel flows, registry override & reset | PASS |
+| REQ-04 | `zuraffa_file_picker` / `zuraffa_file_picker.dart` | Module Composition & Lifecycle | `FilePickerModule` | Start/stop lifecycle, constructor-injected port override | PASS |
+| REQ-05 | `zuraffa_file_picker` / `zuraffa_file_picker.dart` | Data Adapters & Error Mapping | `InMemoryFilePickerAdapter`, `MethodChannelFilePickerAdapter`, `mapPlatformError` | Staged outcomes, `missing_allowed_extensions`, `mapPlatformError` code mapping | WORKAROUND(#40) |
+| REQ-06 | `zuraffa_file_picker_platform_interface` / `zuraffa_file_picker_platform_interface.dart` | Platform Contract & Wire Codec | `FilePickerWire`, `ZuraffaFilePickerPlatform`, `DefaultZuraffaFilePickerPlatform`, `FilePickerPlatformFailure` | Default-safe behavior, wire encode/decode, failure mapping | PASS |
+| REQ-07 | `zuraffa_file_picker_platform_interface` / `testing.dart` | Platform Conformance Suite | `FilePickerPlatformConformanceSubject` | Exported from both `testing.dart` and main barrel; validates fake subject | PASS |
+| REQ-08 | `zuraffa_file_picker_method_channel` / `zuraffa_file_picker_method_channel.dart` | Shared MethodChannel Client Offline | `MethodChannelZuraffaFilePicker` | Pick/save/directory/cancel & `PlatformException` mapping via fake messenger | PASS |
+| REQ-09 | `zuraffa_file_picker_android`, `_ios`, `_macos` | Endorsed Platform Siblings Offline | `ZuraffaFilePickerAndroid`, `ZuraffaFilePickerIOS`, `ZuraffaFilePickerMacOS` | `registerWith()` registration + fake channel round-trip | PASS |
+| REQ-10 | `zuraffa_file_picker` / `example/` | Pub.dev Hygiene & Full-Flow Verification | `packages/zuraffa_file_picker/example` | Aligned `zuraffa_core`, updated README/version drift, `flutter test --concurrency=2` | PASS |
 
 ### REQ-01: Domain Types & `PickedFile` Zorphy Archetype
 
@@ -282,3 +282,4 @@ Appended in real time by `package-example-build` whenever a real package or ecos
 
 | Req ID | Owning Repo | Misfire Summary | Issue (`/oracle-create-issue`) | Workaround / Status |
 | ------ | ----------- | --------------- | ------------------------------ | ------------------- |
+| REQ-05 | `arrrrny/zuraffa_file_picker` | `mapPlatformError()` matches `normalized.contains('missing')` too broadly, rewriting `missing_allowed_extensions` to `code: 'unavailable'` instead of preserving the vendor code. | https://github.com/arrrrny/zuraffa_file_picker/issues/40 | `WORKAROUND(#40)` — `.workarounds/map-platform-error-missing-substring/workaround.md` |

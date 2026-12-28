@@ -1,0 +1,22 @@
+name: zuraffa_file_picker_platform_interface_example
+description: >-
+  Pure-Dart runnable example verifying the zuraffa_file_picker_platform_interface
+  contract, wire vocabulary, default fallback, token checks, typed failures,
+  and testing.dart conformance subject.
+publish_to: none
+version: 8.0.0-dev.66
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  zuraffa_core: ^8.0.0-dev.58
+  zuraffa_file_picker_platform_interface:
+    path: ../
+
+dependency_overrides:
+  zuraffa_file_picker_platform_interface:
+    path: ../
+
+dev_dependencies:
+  lints: ^6.0.0
