@@ -1,0 +1,40 @@
+name: zuraffa_file_picker_android_example
+description: >-
+  Flutter example verifying ZuraffaFilePickerAndroid registration and offline
+  MethodChannel round-trips.
+publish_to: none
+version: 8.0.0-dev.66
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.12.0
+  zuraffa_core: ^8.0.0-dev.58
+  zuraffa_file_picker:
+    path: ../../zuraffa_file_picker
+  zuraffa_file_picker_android:
+    path: ../
+  zuraffa_file_picker_method_channel:
+    path: ../../zuraffa_file_picker_method_channel
+  zuraffa_file_picker_platform_interface:
+    path: ../../zuraffa_file_picker_platform_interface
+
+dependency_overrides:
+  zuraffa_file_picker:
+    path: ../../zuraffa_file_picker
+  zuraffa_file_picker_method_channel:
+    path: ../../zuraffa_file_picker_method_channel
+  zuraffa_file_picker_platform_interface:
+    path: ../../zuraffa_file_picker_platform_interface
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

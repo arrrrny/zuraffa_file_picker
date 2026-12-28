@@ -19,17 +19,17 @@ dependencies:
 
   material_ui: ^1.12.0
 
-  zuraffa_core: ^8.0.0-dev.51
+  zuraffa_core: ^8.0.0-dev.58
 
   # The federated plugin under test (app-facing + platform siblings).
+  # Resolved to this checkout via `resolution: workspace` in the root pubspec.
   zuraffa_file_picker: ^8.0.0-dev.70
   zuraffa_file_picker_platform_interface: ^8.0.0-dev.70
+  zuraffa_file_picker_method_channel: ^8.0.0-dev.70
   zuraffa_file_picker_android: ^8.0.0-dev.70
   zuraffa_file_picker_ios: ^8.0.0-dev.70
   zuraffa_file_picker_macos: ^8.0.0-dev.70
 
-# Resolve the federated siblings to this checkout (the Flutter federated
-# plugin example pattern) while the published artifacts use hosted deps.
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -41,5 +41,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-
