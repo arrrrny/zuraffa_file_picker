@@ -8,16 +8,18 @@ on:
   push:
     branches: [master, main]
   pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   federated:
+    if: github.event.action != 'closed'
     name: Federated plugin gate
     # 38a59cf provisions Flutter before resolving: this workspace has Flutter
     # members, and a Dart-only SDK cannot solve them ("Because
@@ -27,25 +29,8 @@ jobs:
     with:
       test-concurrency: 2
 
-  mutation:
-    name: Mutation gate (push baseline)
-    # The PR slice runs once, in mutation.yml; this job keeps the master
-    # baseline instead of paying for the sweep twice on every PR.
-    if: github.event_name == 'push'
-    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@307f82a64a13cbc416cf598f87831ad7ec0a4779 # v0.12.2
-    with:
-      # Tier 2 (federated plugin): the PR slice at the full kill rate.
-      #
-      # The curated `mutation-scope.xml` is the launch scope: one pure-Dart
-      # domain file with its deterministic mirror test. --auto-scope is not
-      # usable from a federated workspace root: the manifest it emits carries
-      # ONE root test command, and a root suite does not run its members'
-      # tests, so every member mutant survives.
-      mode: diff
-      auto-scope: false
-      min-kill-rate: 100
-
   proof:
+    if: github.event.action != 'closed'
     name: Proof + TDD evidence
     runs-on: ubuntu-latest
     steps:
@@ -145,6 +130,7 @@ jobs:
           fi
 
   coverage:
+    if: github.event.action != 'closed'
     name: Coverage (adopted floor)
     runs-on: ubuntu-latest
     defaults:
@@ -164,6 +150,7 @@ jobs:
           --floor-file ../../coverage-floor.txt
 
   shell-tests:
+    if: github.event.action != 'closed'
     name: zci_engine hermetic tests
     # Hermetic suite for scripts/zci_engine.sh (fixes for the PR #33 review):
     # a fake `dart` stub covers the whole guard matrix with no toolchain, so

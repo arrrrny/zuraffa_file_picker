@@ -1,16 +1,22 @@
 name: mutation
+## WORKAROUND(proof-gate-sharded): https://github.com/arrrrny/zuraffa_codegen/issues/2231 — .workarounds/proof-gate-sharded/workaround.md
+# The former per-PR mode: diff caller is replaced by this daily full-scope
+# sharded sweep; the gate's literal check is taught sharded in #2231.
 
-# The shared mutation gate (ZFA019): the changed PR slice, swept from the
-# curated `mutation-scope.xml`, graded at the full kill rate. This is the PR
-# run; ci.yml keeps the push baseline.
-on: [pull_request]
+# One daily full-scope sharded sweep with its reports, off the pull-request
+# path. The curated `mutation-scope.xml` is the launch scope and is graded at
+# the full kill rate.
+on:
+  schedule:
+    - cron: '47 4 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
   mutation:
@@ -21,6 +27,9 @@ jobs:
       # usable from a federated workspace root: the manifest it emits carries
       # ONE root test command, and a root suite does not run its members'
       # tests, so every member mutant survives.
-      mode: diff
+      mode: sharded
+      shards: 4
       auto-scope: false
+      scope: mutation-scope.xml
       min-kill-rate: 100
+      aggregate-shards: true
