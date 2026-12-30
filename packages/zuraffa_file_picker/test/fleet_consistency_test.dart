@@ -316,8 +316,9 @@ void _blueprint() {
       expect(ci, contains('zfa proof check'));
       expect(ci, contains('zfa tdd verify --branch'));
       expect(ci, contains('tool/api_summary.dart --check'));
-      // PR mutation runs once (mutation.yml); ci.yml keeps the push baseline.
-      expect(ci, contains("if: github.event_name == 'push'"));
+      // Mutation is one daily full-scope sharded sweep (mutation.yml), off
+      // the pull-request path; ci.yml carries no mutation job.
+      expect(ci, isNot(contains('reusable-mutation')));
 
       final mutation = _read(
         File('${_repoRoot.path}/.github/workflows/mutation.yml'),
@@ -332,7 +333,7 @@ void _blueprint() {
           ),
         ),
       );
-      expect(mutation, contains('mode: diff'));
+      expect(mutation, contains('mode: sharded'));
       // The curated launch scope, not --auto-scope: the auto manifest of a
       // federated workspace carries ONE root test command, and the root
       // suite does not run its members' tests (every member mutant would

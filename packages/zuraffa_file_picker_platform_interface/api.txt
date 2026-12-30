@@ -3,7 +3,6 @@ environment:
 package:zuraffa_file_picker_platform_interface/zuraffa_file_picker_platform_interface.dart:
   DefaultZuraffaFilePickerPlatform (class extends ZuraffaFilePickerPlatform):
     new (constructor: DefaultZuraffaFilePickerPlatform Function())
-    dispose (method: Future<void> Function())
     pickDirectory (method: Future<String?> Function(String?))
     pickFiles (method: Future<List<Map<Object?, Object?>>?> Function(Map<Object?, Object?>))
     saveFile (method: Future<String?> Function(Map<Object?, Object?>))
@@ -58,15 +57,15 @@ dart:core:
   Object (referenced)
   String (referenced)
   int (referenced)
-package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.72):
   ZfaModule (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.72):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.72):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.72):
   Result (referenced)
-package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.72):
   ZfaPlatformPort (referenced)
-package:zuraffa_core/src/testing/platform_conformance_suite.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/testing/platform_conformance_suite.dart (^8.0.0-dev.72):
   ZfaPlatformConformanceSubject (referenced)

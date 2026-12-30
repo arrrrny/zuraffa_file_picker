@@ -218,7 +218,12 @@ final class PickedFile
 }
 
 abstract interface class PickedFileCopyWith {
-  PickedFile call({String? path, String? name, int? size, String? mimeType});
+  PickedFile call({
+    String? path,
+    String? name,
+    int? size,
+    Object? mimeType = _sentinel,
+  });
 }
 
 final class _PickedFileCopyWith implements PickedFileCopyWith {

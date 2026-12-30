@@ -19,7 +19,7 @@ dependencies:
 
   material_ui: ^1.12.0
 
-  zuraffa_core: ^8.0.0-dev.58
+  zuraffa_core: ^8.0.0-dev.72
 
   # The federated plugin under test (app-facing + platform siblings).
   # Resolved to this checkout via `resolution: workspace` in the root pubspec.
