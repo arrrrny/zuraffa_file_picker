@@ -3,7 +3,7 @@ description: >-
   Flutter example verifying ZuraffaFilePickerIOS registration, PHPicker media
   routing, and offline MethodChannel round-trips.
 publish_to: none
-version: 8.0.0-dev.66
+version: 8.0.0-dev.72
 
 environment:
   sdk: ^3.11.0
@@ -18,14 +18,6 @@ dependencies:
     path: ../../zuraffa_file_picker
   zuraffa_file_picker_ios:
     path: ../
-  zuraffa_file_picker_method_channel:
-    path: ../../zuraffa_file_picker_method_channel
-  zuraffa_file_picker_platform_interface:
-    path: ../../zuraffa_file_picker_platform_interface
-
-dependency_overrides:
-  zuraffa_file_picker:
-    path: ../../zuraffa_file_picker
   zuraffa_file_picker_method_channel:
     path: ../../zuraffa_file_picker_method_channel
   zuraffa_file_picker_platform_interface:

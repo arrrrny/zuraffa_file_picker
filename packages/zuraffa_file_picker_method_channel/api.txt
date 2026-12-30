@@ -5,6 +5,7 @@ package:zuraffa_file_picker_method_channel/zuraffa_file_picker_method_channel.da
   MethodChannelZuraffaFilePicker (class extends ZuraffaFilePickerPlatform):
     channel (static const getter: MethodChannel = MethodChannel('zuraffa_file_picker'))
     new (constructor: MethodChannelZuraffaFilePicker Function())
+    dispose (method: Future<void> Function())
     pickDirectory (method: Future<String?> Function(String?))
     pickFiles (method: Future<List<Map<Object?, Object?>>?> Function(Map<Object?, Object?>))
     saveFile (method: Future<String?> Function(Map<Object?, Object?>))
@@ -17,5 +18,5 @@ dart:core:
   String (referenced)
 package:flutter/src/services/platform_channel.dart ({sdk: flutter}):
   MethodChannel (referenced)
-package:zuraffa_file_picker_platform_interface/src/file_picker_platform_interface.dart (^8.0.0-dev.70):
+package:zuraffa_file_picker_platform_interface/src/file_picker_platform_interface.dart (^8.0.0-dev.72):
   ZuraffaFilePickerPlatform (referenced)
