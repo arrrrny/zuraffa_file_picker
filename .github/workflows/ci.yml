@@ -25,7 +25,7 @@ jobs:
     # members, and a Dart-only SDK cannot solve them ("Because
     # zuraffa_file_picker_macos requires the Flutter SDK, version solving
     # failed"). It is the fix commit; no release past v1.4.0 carries it yet.
-    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@38a59cf360fe0707c11de4d428e3c3a7c0cc2168 # fix #147
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@7e191fb5a670167d04b67c1cce9cdfa77fe5b005 # fix #147
     with:
       test-concurrency: 2
 

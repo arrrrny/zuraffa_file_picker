@@ -444,8 +444,11 @@ final class PickedFilePatch implements ZorphyPatch<PickedFile> {
   }
 
   static ZorphyBoundaryResult<PickedFilePatch> fromWire(
-    Map<String, Object?> raw,
-  ) {
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     final violations = <FieldViolation>[];
     final ops = ZorphyPatchWire.opsOf(raw, '', violations);
     final prefix = ZorphyPatchWire.opsPathOf(raw);
@@ -746,6 +749,44 @@ final class _PickedFileDescriptor
         ZorphySingleKeyDigestible<PickedFile> {
   const _PickedFileDescriptor._();
 
+  static final List<ZorphyDescriptorField<PickedFile, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<PickedFile, Object?>(
+      'path',
+      (entity) => entity.path,
+      (entity, value) => entity.copyWith(path: value as String),
+    )),
+    (ZorphyDescriptorField<PickedFile, Object?>(
+      'name',
+      (entity) => entity.name,
+      (entity, value) => entity.copyWith(name: value as String),
+    )),
+    (ZorphyDescriptorField<PickedFile, Object?>(
+      'size',
+      (entity) => entity.size,
+      (entity, value) => entity.copyWith(size: value as int),
+    )),
+    (ZorphyDescriptorField<PickedFile, Object?>(
+      'mimeType',
+      (entity) => entity.mimeType,
+      (entity, value) => entity.copyWith(mimeType: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    PickedFile.pathPointer,
+    PickedFile.namePointer,
+    PickedFile.sizePointer,
+    PickedFile.mimeTypePointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    PickedFile.pathPointer,
+    PickedFile.namePointer,
+    PickedFile.sizePointer,
+    PickedFile.mimeTypePointer,
+  ];
+
   String get typeName {
     return 'PickedFile';
   }
@@ -759,9 +800,9 @@ final class _PickedFileDescriptor
     return null;
   }
 
-  List<Field<PickedFile, Object?>> get principalKeyFields {
+  List<ZorphyDescriptorField<PickedFile, Object?>> get principalKeyFields {
     return [
-      Field<PickedFile, Object?>(
+      ZorphyDescriptorField<PickedFile, Object?>(
         'path',
         (entity) => entity.path,
         (entity, value) => entity.copyWith(path: value as String),
@@ -769,7 +810,7 @@ final class _PickedFileDescriptor
     ];
   }
 
-  Field<PickedFile, Object?> get principalKeyField {
+  ZorphyDescriptorField<PickedFile, Object?> get principalKeyField {
     return principalKeyFields.single;
   }
 
@@ -833,24 +874,24 @@ final class _PickedFileDescriptor
     return BoundaryOk(c0 as String);
   }
 
-  List<Field<PickedFile, Object?>> get fields {
+  List<ZorphyDescriptorField<PickedFile, Object?>> get fields {
     return [
-      Field<PickedFile, Object?>(
+      ZorphyDescriptorField<PickedFile, Object?>(
         'path',
         (entity) => entity.path,
         (entity, value) => entity.copyWith(path: value as String),
       ),
-      Field<PickedFile, Object?>(
+      ZorphyDescriptorField<PickedFile, Object?>(
         'name',
         (entity) => entity.name,
         (entity, value) => entity.copyWith(name: value as String),
       ),
-      Field<PickedFile, Object?>(
+      ZorphyDescriptorField<PickedFile, Object?>(
         'size',
         (entity) => entity.size,
         (entity, value) => entity.copyWith(size: value as int),
       ),
-      Field<PickedFile, Object?>(
+      ZorphyDescriptorField<PickedFile, Object?>(
         'mimeType',
         (entity) => entity.mimeType,
         (entity, value) => entity.copyWith(mimeType: value as String?),
@@ -884,15 +925,14 @@ final class _PickedFileDescriptor
   ZorphyBoundaryResult<ZorphyPatch<PickedFile>> patchFromWire(
     Map<String, Object?> raw,
   ) {
-    return PickedFilePatch.fromWire(
-      raw,
-    ).fold<ZorphyBoundaryResult<ZorphyPatch<PickedFile>>>(
-      (value) => BoundaryOk<ZorphyPatch<PickedFile>>(value),
-      (error) => BoundaryErr<ZorphyPatch<PickedFile>>(
-        targetType: error.targetType,
-        violations: error.violations,
-      ),
-    );
+    return PickedFilePatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<PickedFile>>>(
+          (value) => BoundaryOk<ZorphyPatch<PickedFile>>(value),
+          (error) => BoundaryErr<ZorphyPatch<PickedFile>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
   }
 
   ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
@@ -910,23 +950,15 @@ final class _PickedFileDescriptor
     return entity.path;
   }
 
-  Field<PickedFile, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
-    }
-    return null;
+  ZorphyDescriptorField<PickedFile, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
   }
 
   Set<String> conflictingPaths(
     ZorphyPatch<PickedFile> a,
     ZorphyPatch<PickedFile> b,
   ) {
-    final mine = a.toWire().keys.toSet();
-    final theirs = b.toWire().keys.toSet();
-    return <String>{for (final key in mine.intersection(theirs)) '/$key'};
+    return a.conflictingPaths(b);
   }
 
   ZorphyPatch<PickedFile> composePatches(
@@ -934,5 +966,23 @@ final class _PickedFileDescriptor
     ZorphyPatch<PickedFile> next,
   ) {
     return base.compose(next);
+  }
+
+  static ZorphyDescriptorField<PickedFile, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
+    }
+    return null;
   }
 }

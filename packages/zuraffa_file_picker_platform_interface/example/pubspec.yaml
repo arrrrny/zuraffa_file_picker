@@ -7,10 +7,9 @@ publish_to: none
 version: 8.0.0-dev.72
 
 environment:
-  sdk: ^3.11.0
-
+  sdk: ^3.14.0
 dependencies:
-  zuraffa_core: ^8.0.0-dev.72
+  zuraffa_core: ^8.0.0-dev.82
   zuraffa_file_picker_platform_interface:
     path: ../
 

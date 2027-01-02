@@ -11,7 +11,7 @@ startup:
 ```yaml
 dependencies:
   zuraffa_file_picker: ^0.1.0
-  zuraffa_file_picker_macos: ^8.0.0-dev.72
+  zuraffa_file_picker_macos: ^8.0.0-dev.82
 ```
 
 Requires macOS 11+ (UniformTypeIdentifiers). Sandboxed apps work out of

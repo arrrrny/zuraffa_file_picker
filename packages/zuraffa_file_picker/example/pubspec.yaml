@@ -3,11 +3,10 @@ description: >-
   The zuraffa_file_picker demonstrator: pick files, save documents and
   pick directories through the real OS pickers or the in-memory simulator.
 publish_to: 'none'
-version: 8.0.0-dev.72
+version: 8.0.0-dev.82
 
 environment:
-  sdk: ^3.13.3
-
+  sdk: ^3.14.0
 resolution: workspace
 
 dependencies:
@@ -19,16 +18,16 @@ dependencies:
 
   material_ui: ^1.12.0
 
-  zuraffa_core: ^8.0.0-dev.72
+  zuraffa_core: ^8.0.0-dev.82
 
   # The federated plugin under test (app-facing + platform siblings).
   # Resolved to this checkout via `resolution: workspace` in the root pubspec.
-  zuraffa_file_picker: ^8.0.0-dev.72
-  zuraffa_file_picker_platform_interface: ^8.0.0-dev.72
-  zuraffa_file_picker_method_channel: ^8.0.0-dev.72
-  zuraffa_file_picker_android: ^8.0.0-dev.72
-  zuraffa_file_picker_ios: ^8.0.0-dev.72
-  zuraffa_file_picker_macos: ^8.0.0-dev.72
+  zuraffa_file_picker: ^8.0.0-dev.82
+  zuraffa_file_picker_platform_interface: ^8.0.0-dev.82
+  zuraffa_file_picker_method_channel: ^8.0.0-dev.82
+  zuraffa_file_picker_android: ^8.0.0-dev.82
+  zuraffa_file_picker_ios: ^8.0.0-dev.82
+  zuraffa_file_picker_macos: ^8.0.0-dev.82
 
 dev_dependencies:
   flutter_test:
