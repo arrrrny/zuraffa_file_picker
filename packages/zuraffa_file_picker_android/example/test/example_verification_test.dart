@@ -96,10 +96,11 @@ void main() {
 
         final saved = await service.saveFile(
           const FileSaveOptions(fileName: 'export.txt'),
+          ZfaContext.root(),
         );
         expect(saved.valueOrNull, '/data/user/0/app/cache/export.txt');
 
-        final dir = await service.pickDirectory();
+        final dir = await service.pickDirectory(context: ZfaContext.root());
         expect(dir.valueOrNull, '/storage/emulated/0/Documents');
       } catch (_) {
         failed = true;
@@ -119,7 +120,7 @@ void main() {
       );
 
       ZuraffaFilePickerAndroid.registerWith();
-      final result = await FilePickerService().pickDirectory();
+      final result = await FilePickerService().pickDirectory(context: ZfaContext.root());
       expect(result.isErr, isTrue);
       expect(result.errorOrNull!.code, 'unresolved_directory');
     } catch (_) {
