@@ -62,7 +62,12 @@ jobs:
             dart run tool/api_summary.dart --check "$pkg"
           done
       - name: Activate the Zuraffa toolchain
-        run: dart pub global activate zuraffa_codegen 8.0.0-dev.51
+        # Pin to 8.0.0-dev.75: 8.0.0-dev.51 (and the .72-.74 train) has a
+        # duplicate 'Field' import (code_builder vs zorphy_annotation via
+        # zuraffa_core's umbrella re-export) that breaks `dart pub global
+        # activate`. The .75 release disambiguates Field (zuraffa_codegen
+        # CHANGELOG: "Disambiguate Field under zuraffa_core 8.0.0-dev.74").
+        run: dart pub global activate zuraffa_codegen 8.0.0-dev.75
       - name: Proof check (workspace root)
         run: dart pub global run zuraffa_codegen:zfa proof check
       - name: Proof check (every member)
