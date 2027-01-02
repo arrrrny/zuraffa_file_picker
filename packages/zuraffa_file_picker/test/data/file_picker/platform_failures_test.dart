@@ -112,5 +112,29 @@ void main() {
       const failure = TimeoutFailure(message: 'late');
       expect(mapPlatformError(failure), same(failure));
     });
+
+    test(
+      'missing_allowed_extensions is preserved on UnexpectedFailure (issue 40)',
+      () {
+        final failure = mapPlatformError(
+          const FilePickerPlatformFailure(
+            code: 'missing_allowed_extensions',
+            message: 'missing',
+          ),
+        );
+        expect(failure, isA<UnexpectedFailure>());
+        expect(failure.code, 'missing_allowed_extensions');
+      },
+    );
+
+    test('missing_plugin / missingplugin map to unavailable', () {
+      for (final code in ['missing_plugin', 'missingplugin']) {
+        final failure = mapPlatformError(
+          FilePickerPlatformFailure(code: code, message: 'missing'),
+        );
+        expect(failure, isA<UnexpectedFailure>(), reason: code);
+        expect(failure.code, 'unavailable', reason: code);
+      }
+    });
   });
 }

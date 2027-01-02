@@ -242,9 +242,9 @@ void main() {
     test('the service passes both shapes through unchanged', () async {
       final adapter = InMemoryFilePickerAdapter();
       final picker = FilePickerService(port: adapter);
-      await picker.pickFiles(_pdfInvoiceOptions);
+      await picker.pickFiles(_pdfInvoiceOptions, ZfaContext.root());
       expect(adapter.lastPickOptions!.source, PickerSource.auto);
-      await picker.pickFiles(_photoInvoiceOptions);
+      await picker.pickFiles(_photoInvoiceOptions, ZfaContext.root());
       expect(adapter.lastPickOptions!.type, FileType.media);
     });
   });

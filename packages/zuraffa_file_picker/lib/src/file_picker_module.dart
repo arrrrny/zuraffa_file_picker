@@ -13,7 +13,10 @@ import 'file_picker_service.dart';
 ///
 /// ```dart
 /// final module = FilePickerModule(port: InMemoryFilePickerAdapter());
-/// final result = await module.service.pickFiles();
+/// final result = await module.service.pickFiles(
+///   const FilePickOptions(),
+///   ZfaContext.root(),
+/// );
 /// ```
 class FilePickerModule extends ZfaModule {
   /// Creates the module over [port] (the registered platform port, or the

@@ -13,9 +13,11 @@ automatically at startup.
 ```dart
 final picker = FilePickerService();
 
-// Pick files (empty result = user canceled).
+// Pick files (empty result = user canceled). context is required (from
+// package:zuraffa_core).
 final result = await picker.pickFiles(
   FilePickOptions(type: FileType.image, multiple: true),
+  ZfaContext.root(),
 );
 result.fold(
   (picked) {
@@ -31,10 +33,11 @@ result.fold(
 // Save a file (null = user canceled).
 final saved = await picker.saveFile(
   FileSaveOptions(fileName: 'report.pdf', bytes: pdfBytes),
+  ZfaContext.root(),
 );
 
 // Pick a directory (null = user canceled).
-final directory = await picker.pickDirectory();
+final directory = await picker.pickDirectory(context: ZfaContext.root());
 ```
 
 Every operation answers the kernel's typed `Result`: an `Ok` with the

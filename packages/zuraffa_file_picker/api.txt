@@ -44,9 +44,9 @@ package:zuraffa_file_picker/zuraffa_file_picker.dart:
   FilePickerService (class extends Object):
     new (constructor: FilePickerService Function({FilePickerPort? port}))
     port (getter: FilePickerPort)
-    pickDirectory (method: Future<Result<String?, AppFailure>> Function({ZfaContext? context, String? initialDirectory}))
-    pickFiles (method: Future<Result<FilePickResult, AppFailure>> Function([FilePickOptions = FilePickOptions(), ZfaContext?]))
-    saveFile (method: Future<Result<String?, AppFailure>> Function([FileSaveOptions = FileSaveOptions(), ZfaContext?]))
+    pickDirectory (method: Future<Result<String?, AppFailure>> Function({required ZfaContext context, String? initialDirectory}))
+    pickFiles (method: Future<Result<FilePickResult, AppFailure>> Function(FilePickOptions, ZfaContext))
+    saveFile (method: Future<Result<String?, AppFailure>> Function(FileSaveOptions, ZfaContext))
   FileSaveOptions (class extends Object):
     new (const constructor: FileSaveOptions Function({Uint8List? bytes, String? fileName, String? initialDirectory}))
     bytes (getter: Uint8List?)

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 
 /// Which adapter backs the service the UI drives.
@@ -65,7 +66,7 @@ class PickerController extends ChangeNotifier {
   }
 
   Future<void> pickFiles(FilePickOptions options) async {
-    final result = await service.pickFiles(options);
+    final result = await service.pickFiles(options, ZfaContext.root());
     result.fold(
       (picked) {
         lastPickResult = picked;
@@ -86,7 +87,7 @@ class PickerController extends ChangeNotifier {
   }
 
   Future<void> saveFile(FileSaveOptions options) async {
-    final result = await service.saveFile(options);
+    final result = await service.saveFile(options, ZfaContext.root());
     result.fold(
       (path) {
         lastSavePath = path;
@@ -105,6 +106,7 @@ class PickerController extends ChangeNotifier {
   Future<void> pickDirectory({String? initialDirectory}) async {
     final result = await service.pickDirectory(
       initialDirectory: initialDirectory,
+      context: ZfaContext.root(),
     );
     result.fold(
       (path) {

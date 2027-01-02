@@ -59,10 +59,6 @@ flutter test integration_test/wiring_test.dart -d macos
 | REQ-09 | Endorsed platform siblings | `ZuraffaFilePickerAndroid`, `ZuraffaFilePickerIOS`, `ZuraffaFilePickerMacOS` | `registerWith()` host pinning and offline round-trip (also verified standalone in each sibling's `example/`) |
 | REQ-10 | Pub.dev hygiene & full-flow UI | `FilePickerApp`, `example/pubspec.yaml`, sibling `example/` suites | Aligned `zuraffa_core: ^8.0.0-dev.58`, all 3 panels render and execute simulator flow |
 
-## Known Gaps & Workarounds
-
-- **[arrrrny/zuraffa_file_picker#40](https://github.com/arrrrny/zuraffa_file_picker/issues/40)** (`REQ-05`): `mapPlatformError()` matches `normalized.contains('missing')` too broadly, rewriting `missing_allowed_extensions` to `code: 'unavailable'` instead of preserving the vendor code. Tracked in [`.workarounds/map-platform-error-missing-substring/workaround.md`](../../../.workarounds/map-platform-error-missing-substring/workaround.md).
-
 ## Platform notes
 
 - **Android** — the Storage Access Framework needs no permissions; the
