@@ -13,9 +13,13 @@ workspace:
   - packages/zuraffa_file_picker/example
   - packages/zuraffa_file_picker_platform_interface
   - packages/zuraffa_file_picker_method_channel
+  - packages/zuraffa_file_picker_method_channel/example
   - packages/zuraffa_file_picker_android
+  - packages/zuraffa_file_picker_android/example
   - packages/zuraffa_file_picker_ios
+  - packages/zuraffa_file_picker_ios/example
   - packages/zuraffa_file_picker_macos
+  - packages/zuraffa_file_picker_macos/example
 
 
 dev_dependencies:
