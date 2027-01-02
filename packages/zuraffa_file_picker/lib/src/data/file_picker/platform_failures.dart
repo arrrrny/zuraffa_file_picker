@@ -50,7 +50,8 @@ AppFailure mapPlatformError(Object error) {
         provider: 'zuraffa_file_picker',
       );
     }
-    if (normalized.contains('unavailable') || normalized.contains('missing')) {
+    if (normalized.contains('unavailable') ||
+        _isMissingPluginCode(normalized)) {
       return AppFailure.unexpected(message: message, code: 'unavailable');
     }
     return AppFailure.unexpected(message: message, code: vendorCode);
@@ -64,3 +65,12 @@ AppFailure mapPlatformError(Object error) {
 final RegExp _ioCode = RegExp(r'(^|_)io($|_)');
 
 bool _isIoCode(String code) => _ioCode.hasMatch(code);
+
+/// Matches missing-plugin codes as whole tokens (`missing_plugin`,
+/// `missingplugin`) and never a code that merely contains the letters
+/// (`missing_allowed_extensions`, `missing_directory_permission`): the
+/// `_plugin`/`plugin` alternative is required, so a bare `missing` prefix does
+/// not qualify.
+final RegExp _missingPluginCode = RegExp(r'(^|_)missing(_plugin|plugin)($|_)');
+
+bool _isMissingPluginCode(String code) => _missingPluginCode.hasMatch(code);

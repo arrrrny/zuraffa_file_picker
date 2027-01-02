@@ -422,23 +422,16 @@ void main() {
         ).code,
         'unresolved_directory',
       );
-      // WORKAROUND(map-platform-error-missing-substring): https://github.com/arrrrny/zuraffa_file_picker/issues/40 — .workarounds/map-platform-error-missing-substring/workaround.md
-      // mapPlatformError matches `normalized.contains('missing')` and rewrites
-      // `missing_allowed_extensions` to `'unavailable'` instead of preserving it.
+      // Regression for arrrrny/zuraffa_file_picker#40: a vendor code that
+      // merely contains `missing` is preserved, not rewritten to `unavailable`.
       final missingExtFailure = mapPlatformError(
         const FilePickerPlatformFailure(
           code: 'missing_allowed_extensions',
           message: 'missing',
         ),
       );
-      expect(missingExtFailure.code, 'unavailable');
+      expect(missingExtFailure.code, 'missing_allowed_extensions');
       expect(mapPlatformError(StateError('raw')), isA<AppFailure>());
-
-      // ignore: avoid_print
-      print(
-        '[WORKAROUND arrrrny/zuraffa_file_picker#40] REQ-05: Adapters & mapPlatformError '
-        '(missing_allowed_extensions rewritten to unavailable)',
-      );
     } catch (_) {
       failed = true;
       rethrow;
