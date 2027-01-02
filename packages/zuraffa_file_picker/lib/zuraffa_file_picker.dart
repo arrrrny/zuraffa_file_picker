@@ -14,7 +14,10 @@
 ///
 /// ```dart
 /// final picker = FilePickerService();
-/// final result = await picker.pickFiles(FilePickOptions(type: FileType.image));
+/// final result = await picker.pickFiles(
+///   FilePickOptions(type: FileType.image),
+///   ZfaContext.root(),
+/// );
 /// result.fold(
 ///   (picked) {
 ///     if (!picked.isCanceled) print(picked.files.first.path);

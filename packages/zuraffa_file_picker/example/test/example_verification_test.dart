@@ -249,12 +249,20 @@ void main() {
         final service = FilePickerService();
         final missingExt = await service.pickFiles(
           const FilePickOptions(type: FileType.custom),
+          ZfaContext.root(),
         );
         expect(missingExt.isErr, isTrue);
         expect(missingExt.errorOrNull!.code, 'missing_allowed_extensions');
 
-        expect((await service.saveFile()).valueOrNull, '/tmp/saved.pdf');
-        expect((await service.pickDirectory()).valueOrNull, '/tmp/dir');
+        expect(
+          (await service.saveFile(const FileSaveOptions(), ZfaContext.root()))
+              .valueOrNull,
+          '/tmp/saved.pdf',
+        );
+        expect(
+          (await service.pickDirectory(context: ZfaContext.root())).valueOrNull,
+          '/tmp/dir',
+        );
 
         final cancelled = await service.pickFiles(
           const FilePickOptions(),
@@ -303,6 +311,7 @@ void main() {
       expect(
         (await module.service.saveFile(
           const FileSaveOptions(fileName: 'module-saved.txt'),
+          ZfaContext.root(),
         )).valueOrNull,
         '/tmp/module-saved.txt',
       );
