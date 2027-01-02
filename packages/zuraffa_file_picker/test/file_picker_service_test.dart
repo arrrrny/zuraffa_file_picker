@@ -22,11 +22,15 @@ void main() {
       );
 
       expect(result.isOk, isTrue);
-      expect(adapter.lastPickOptions, const FilePickOptions(type: FileType.image));
+      expect(
+        adapter.lastPickOptions,
+        const FilePickOptions(type: FileType.image),
+      );
     });
 
     test('saveFile routes options and context through the port', () async {
-      final adapter = InMemoryFilePickerAdapter()..setNextSavePath('/tmp/out.pdf');
+      final adapter = InMemoryFilePickerAdapter()
+        ..setNextSavePath('/tmp/out.pdf');
       final service = FilePickerService(port: adapter);
 
       final result = await service.saveFile(
@@ -37,24 +41,25 @@ void main() {
       expect(result.valueOrNull, '/tmp/out.pdf');
     });
 
-    test('pickDirectory routes initialDirectory and context through the port',
-        () async {
-      final adapter = InMemoryFilePickerAdapter()..setNextDirectory('/tmp/dir');
-      final service = FilePickerService(port: adapter);
+    test(
+      'pickDirectory routes initialDirectory and context through the port',
+      () async {
+        final adapter = InMemoryFilePickerAdapter()
+          ..setNextDirectory('/tmp/dir');
+        final service = FilePickerService(port: adapter);
 
-      final result = await service.pickDirectory(
-        initialDirectory: '/tmp/start',
-        context: ZfaContext.root(),
-      );
+        final result = await service.pickDirectory(
+          initialDirectory: '/tmp/start',
+          context: ZfaContext.root(),
+        );
 
-      expect(result.valueOrNull, '/tmp/dir');
-      expect(adapter.lastDirectoryInitial, '/tmp/start');
-    });
+        expect(result.valueOrNull, '/tmp/dir');
+        expect(adapter.lastDirectoryInitial, '/tmp/start');
+      },
+    );
 
     test('custom type without allowedExtensions is a typed Err', () async {
-      final service = FilePickerService(
-        port: InMemoryFilePickerAdapter(),
-      );
+      final service = FilePickerService(port: InMemoryFilePickerAdapter());
 
       final result = await service.pickFiles(
         const FilePickOptions(type: FileType.custom),
@@ -65,34 +70,41 @@ void main() {
       expect(result.errorOrNull?.code, 'missing_allowed_extensions');
     });
 
-    test('a cancelled context surfaces a CancelledFailure from the port',
-        () async {
-      final adapter = InMemoryFilePickerAdapter()
-        ..setNextPickResult(FilePickResult(files: [_file('a.png')]))
-        ..setNextSavePath('/tmp/out.pdf')
-        ..setNextDirectory('/tmp/dir');
-      final service = FilePickerService(port: adapter);
-      final cancelled = ZfaContext.root(
-        cancellation: CancellationToken()..cancel('canceled'),
-      );
+    test(
+      'a cancelled context surfaces a CancelledFailure from the port',
+      () async {
+        final adapter = InMemoryFilePickerAdapter()
+          ..setNextPickResult(FilePickResult(files: [_file('a.png')]))
+          ..setNextSavePath('/tmp/out.pdf')
+          ..setNextDirectory('/tmp/dir');
+        final service = FilePickerService(port: adapter);
+        final cancelled = ZfaContext.root(
+          cancellation: CancellationToken()..cancel('canceled'),
+        );
 
-      // The service forwards the cancelled context; the port answers
-      // CancelledFailure (mirrors the adapter-level contract).
-      expect(
-        (await service.pickFiles(const FilePickOptions(), cancelled))
-            .errorOrNull,
-        isA<CancelledFailure>(),
-      );
-      expect(
-        (await service.saveFile(const FileSaveOptions(), cancelled)).errorOrNull,
-        isA<CancelledFailure>(),
-      );
-      expect(
-        (await service.pickDirectory(context: cancelled)).errorOrNull,
-        isA<CancelledFailure>(),
-      );
-      expect(adapter.lastPickOptions, isNotNull);
-    });
+        // The service forwards the cancelled context; the port answers
+        // CancelledFailure (mirrors the adapter-level contract).
+        expect(
+          (await service.pickFiles(
+            const FilePickOptions(),
+            cancelled,
+          )).errorOrNull,
+          isA<CancelledFailure>(),
+        );
+        expect(
+          (await service.saveFile(
+            const FileSaveOptions(),
+            cancelled,
+          )).errorOrNull,
+          isA<CancelledFailure>(),
+        );
+        expect(
+          (await service.pickDirectory(context: cancelled)).errorOrNull,
+          isA<CancelledFailure>(),
+        );
+        expect(adapter.lastPickOptions, isNotNull);
+      },
+    );
 
     test('propagates a port failure unchanged', () async {
       final failure = AppFailure.timeout(message: 'picker timed out');
@@ -110,8 +122,8 @@ void main() {
 }
 
 PickedFile _file(String name) => PickedFile.fromTrusted(
-      path: '/tmp/$name',
-      name: name,
-      size: 128,
-      mimeType: 'application/octet-stream',
-    );
+  path: '/tmp/$name',
+  name: name,
+  size: 128,
+  mimeType: 'application/octet-stream',
+);

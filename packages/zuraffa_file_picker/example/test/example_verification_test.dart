@@ -255,8 +255,10 @@ void main() {
         expect(missingExt.errorOrNull!.code, 'missing_allowed_extensions');
 
         expect(
-          (await service.saveFile(const FileSaveOptions(), ZfaContext.root()))
-              .valueOrNull,
+          (await service.saveFile(
+            const FileSaveOptions(),
+            ZfaContext.root(),
+          )).valueOrNull,
           '/tmp/saved.pdf',
         );
         expect(

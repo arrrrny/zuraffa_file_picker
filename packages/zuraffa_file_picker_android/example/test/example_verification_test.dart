@@ -120,7 +120,9 @@ void main() {
       );
 
       ZuraffaFilePickerAndroid.registerWith();
-      final result = await FilePickerService().pickDirectory(context: ZfaContext.root());
+      final result = await FilePickerService().pickDirectory(
+        context: ZfaContext.root(),
+      );
       expect(result.isErr, isTrue);
       expect(result.errorOrNull!.code, 'unresolved_directory');
     } catch (_) {

@@ -64,10 +64,7 @@ class FilePickerService {
   Future<Result<String?, AppFailure>> pickDirectory({
     String? initialDirectory,
     required ZfaContext context,
-  }) => port.pickDirectory(
-    context,
-    initialDirectory: initialDirectory,
-  );
+  }) => port.pickDirectory(context, initialDirectory: initialDirectory);
 }
 
 /// The typed, test-resettable slot for the platform [FilePickerPort]

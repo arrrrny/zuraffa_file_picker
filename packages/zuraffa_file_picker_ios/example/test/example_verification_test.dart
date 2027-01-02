@@ -119,7 +119,10 @@ void main() {
         )).valueOrNull,
         '/tmp/exported.pdf',
       );
-      expect((await service.pickDirectory(context: ZfaContext.root())).valueOrNull, '/tmp/folder');
+      expect(
+        (await service.pickDirectory(context: ZfaContext.root())).valueOrNull,
+        '/tmp/folder',
+      );
     } catch (_) {
       failed = true;
       rethrow;

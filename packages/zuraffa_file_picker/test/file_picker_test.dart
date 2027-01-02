@@ -189,7 +189,10 @@ void main() {
       final adapter = InMemoryFilePickerAdapter()
         ..setNextPickResult(FilePickResult(files: [_file('a.png')]));
       final picker = FilePickerService(port: adapter);
-      final result = await picker.pickFiles(const FilePickOptions(), ZfaContext.root());
+      final result = await picker.pickFiles(
+        const FilePickOptions(),
+        ZfaContext.root(),
+      );
       expect(
         result.getOrElse(() => fail('unexpected failure')).files.single.name,
         'a.png',
@@ -199,7 +202,10 @@ void main() {
     test('defaults to the in-memory adapter', () async {
       final picker = FilePickerService();
       expect(picker.port, isA<InMemoryFilePickerAdapter>());
-      final result = await picker.pickFiles(const FilePickOptions(), ZfaContext.root());
+      final result = await picker.pickFiles(
+        const FilePickOptions(),
+        ZfaContext.root(),
+      );
       expect(
         result.getOrElse(() => fail('unexpected failure')).isCanceled,
         isTrue,
@@ -233,7 +239,10 @@ void main() {
       final failure = AppFailure.timeout(message: 'picker timed out');
       final adapter = InMemoryFilePickerAdapter()..setNextFailure(failure);
       final picker = FilePickerService(port: adapter);
-      final result = await picker.saveFile(const FileSaveOptions(), ZfaContext.root());
+      final result = await picker.saveFile(
+        const FileSaveOptions(),
+        ZfaContext.root(),
+      );
       expect(result.errorOrNull, same(failure));
     });
   });
@@ -310,22 +319,28 @@ void main() {
   });
 
   group('port lifecycle and convenience surface', () {
-    test('saveFile and pickDirectory accept an explicit root context', () async {
-      final adapter = InMemoryFilePickerAdapter()
-        ..setNextSavePath('/tmp/out.png')
-        ..setNextDirectory('/tmp/dir');
-      final service = FilePickerService(port: adapter);
+    test(
+      'saveFile and pickDirectory accept an explicit root context',
+      () async {
+        final adapter = InMemoryFilePickerAdapter()
+          ..setNextSavePath('/tmp/out.png')
+          ..setNextDirectory('/tmp/dir');
+        final service = FilePickerService(port: adapter);
 
-      final saved = await service.saveFile(const FileSaveOptions(), ZfaContext.root());
-      final directory = await service.pickDirectory(
-        initialDirectory: '/tmp/start',
-        context: ZfaContext.root(),
-      );
+        final saved = await service.saveFile(
+          const FileSaveOptions(),
+          ZfaContext.root(),
+        );
+        final directory = await service.pickDirectory(
+          initialDirectory: '/tmp/start',
+          context: ZfaContext.root(),
+        );
 
-      expect(saved.valueOrNull, '/tmp/out.png');
-      expect(directory.valueOrNull, '/tmp/dir');
-      expect(adapter.lastDirectoryInitial, '/tmp/start');
-    });
+        expect(saved.valueOrNull, '/tmp/out.png');
+        expect(directory.valueOrNull, '/tmp/dir');
+        expect(adapter.lastDirectoryInitial, '/tmp/start');
+      },
+    );
 
     test('FileSaveOptions.toString names every field', () {
       final options = FileSaveOptions(
