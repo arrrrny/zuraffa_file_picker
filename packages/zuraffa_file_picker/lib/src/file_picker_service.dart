@@ -15,7 +15,10 @@ export 'domain/file_picker_port.dart';
 ///
 /// ```dart
 /// final picker = FilePickerService(port: InMemoryFilePickerAdapter());
-/// final result = await picker.pickFiles(FilePickOptions(type: FileType.image));
+/// final result = await picker.pickFiles(
+///   FilePickOptions(type: FileType.image),
+///   ZfaContext.root(),
+/// );
 /// ```
 class FilePickerService {
   /// The platform adapter (or the in-memory default in tests).
@@ -24,16 +27,15 @@ class FilePickerService {
   FilePickerService({FilePickerPort? port})
     : port = port ?? defaultFilePickerPort();
 
-  /// Opens the file picker for [options] under [context] (a fresh root
-  /// context when omitted).
+  /// Opens the file picker for [options] under [context].
   ///
   /// A [FileType.custom] without [FilePickOptions.allowedExtensions] is
   /// a typed [Err] — a typo in your own picker wiring should fail fast,
   /// not open an unfiltered dialog.
-  Future<Result<FilePickResult, AppFailure>> pickFiles([
-    FilePickOptions options = const FilePickOptions(),
-    ZfaContext? context,
-  ]) {
+  Future<Result<FilePickResult, AppFailure>> pickFiles(
+    FilePickOptions options,
+    ZfaContext context,
+  ) {
     if (options.type == FileType.custom && options.allowedExtensions.isEmpty) {
       return Future.value(
         Err(
@@ -47,25 +49,22 @@ class FilePickerService {
         ),
       );
     }
-    return port.pickFiles(options, context ?? ZfaContext.root());
+    return port.pickFiles(options, context);
   }
 
   /// Opens a save flow; returns the saved document path or `null` when
   /// the user canceled.
-  Future<Result<String?, AppFailure>> saveFile([
-    FileSaveOptions options = const FileSaveOptions(),
-    ZfaContext? context,
-  ]) => port.saveFile(options, context ?? ZfaContext.root());
+  Future<Result<String?, AppFailure>> saveFile(
+    FileSaveOptions options,
+    ZfaContext context,
+  ) => port.saveFile(options, context);
 
   /// Opens a directory picker; returns the path or `null` when the user
   /// canceled.
   Future<Result<String?, AppFailure>> pickDirectory({
     String? initialDirectory,
-    ZfaContext? context,
-  }) => port.pickDirectory(
-    context ?? ZfaContext.root(),
-    initialDirectory: initialDirectory,
-  );
+    required ZfaContext context,
+  }) => port.pickDirectory(context, initialDirectory: initialDirectory);
 }
 
 /// The typed, test-resettable slot for the platform [FilePickerPort]

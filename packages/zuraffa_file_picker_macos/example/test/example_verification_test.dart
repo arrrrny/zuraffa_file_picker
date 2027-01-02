@@ -96,10 +96,11 @@ void main() {
 
       final saved = await service.saveFile(
         const FileSaveOptions(fileName: 'saved.md'),
+        ZfaContext.root(),
       );
       expect(saved.valueOrNull, '/Users/demo/Documents/saved.md');
 
-      final dir = await service.pickDirectory();
+      final dir = await service.pickDirectory(context: ZfaContext.root());
       expect(dir.valueOrNull, '/Users/demo/Documents');
     } catch (_) {
       failed = true;
